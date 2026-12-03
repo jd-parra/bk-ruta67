@@ -1,6 +1,6 @@
 # Pasaje: contrato v3
 
-> **Estado: borrador para revisar con el equipo.** Reemplaza por completo a `CONTRATO.md` (v2): los boletos firmados, el saldo y el cobro por NFC/QR desaparecen. Las tarifas por gaceta se quedan igual.
+> **Estado: aprobado por el equipo (2026-12-03).** Los cambios se avisan antes de tocar código. Reemplaza por completo a `CONTRATO.md` (v2): los boletos firmados, el saldo y el cobro por NFC/QR desaparecen. Las tarifas por gaceta se quedan igual.
 > Ciudad piloto: Mérida, Venezuela.
 
 ---
@@ -175,7 +175,7 @@ interface TramoGuardado {
 - Las que tienen un chofer en turno haciendo ese tramo, en cualquier sentido.
 - Las que **terminaron por hoy** en ese tramo: salen al final, como "ya no sale hoy", hasta las 04:00 del día siguiente.
 - Una unidad que lleva más de 5 min sin ubicación sale con `ubicacion: null` ("sin señal"). A los 20 min sin ubicación ni cambio de estado, el backend cierra el turno (`fuera_de_servicio`) y deja de salir.
-- **El backend también cierra el turno** si el admin le cambia la unidad a un chofer que está trabajando, o si borra al chofer o la unidad. En todos los casos le avisa al chofer con `turno:cerrado` (§11), y la app apaga el envío de ubicación. Si la app no recibió el aviso, `POST /ubicaciones` responde `409 SIN_TURNO`.
+- **El backend también cierra el turno** si el admin le cambia la unidad a un chofer que está trabajando, o si borra al chofer o la unidad. En todos los casos le avisa al chofer con `turno:cerrado` (§11), y la app apaga el envío de ubicación. Si la app no recibió el aviso (por ejemplo, estaba cerrada), `POST /ubicaciones` responde `409 SIN_TURNO` con el motivo: `mensaje` legible ("Tu turno se cerró: 20 min sin señal", "Te asignaron otra unidad") y `detalle: { motivo }` con los mismos valores del evento.
 
 ### 5.2 Ida y vuelta
 
@@ -222,7 +222,7 @@ Cada cambio de km, tipo o tarifa manual queda en el historial, con la fecha y qu
 
 1. La app (o el panel) hace el inicio de sesión con Google y obtiene un **ID token**.
 2. `POST /auth/google` `{ idToken }` → `200 { token, usuario, nuevo: boolean }`
-3. El backend verifica el token con Google (audiencias: los client IDs de Android y web), busca al usuario por su cuenta de Google o por correo, y si no existe lo crea como `pasajero`. Devuelve el **JWT propio** de siempre.
+3. El backend verifica el token con Google. **El `aud` del token se valida contra el client ID web** (`GOOGLE_CLIENT_ID_WEB`): con el inicio de sesión nativo de Android, `aud` trae el client ID web y el de Android solo aparece en `azp`. El panel usa ese mismo client ID web. Luego busca al usuario por su cuenta de Google o por correo, y si no existe lo crea como `pasajero`. Devuelve el **JWT propio** de siempre.
 
 Choferes y admins de línea **no se registran solos**: el admin de la línea (o la central) los da de alta con su correo de Google. Cuando entran con Google por primera vez, la cuenta se enlaza y reciben su rol.
 
@@ -388,6 +388,7 @@ Cada **unidad (buseta)** tiene sus propios datos de pago móvil, que carga el ad
 
 1. El pasajero toca la unidad en la que va (desde el tramo o desde el mapa). `GET /unidades/:codigo/pago` le muestra el **monto según su categoría** (calculado con §6) y los **datos de pago móvil de esa buseta**, con un botón para copiarlos.
 2. Paga desde la app de su banco y vuelve a reportar: `POST /pagos` `{ unidadCodigo, tramoCodigo, monto, referencia, bancoOrigen }`. El teléfono de origen es el de su perfil.
+   **El backend recalcula el monto** con el tramo y la categoría del pasajero (§6). Si el `monto` que manda la app no coincide (por ejemplo, el precio cambió entre que lo vio y lo reportó) → `422 MONTO_INVALIDO`, con el monto correcto en `detalle: { monto }`. Así nadie puede reportar menos de lo que corresponde.
 3. El chofer de esa unidad recibe el aviso (`pago:reportado`) en su pantalla de pagos: nombre, categoría, monto, referencia y teléfono. Lo compara con la notificación de su banco y **confirma o rechaza**.
 4. El pasajero recibe `pago:confirmado` o `pago:rechazado`.
 
@@ -414,6 +415,8 @@ interface PagoMovil {
   resueltoEn: string | null;
 }
 ```
+
+**Aviso al chofer con la app en segundo plano:** como mínimo, la pantalla Pagos se carga con `GET /turno/pagos` cada vez que se abre, así que ningún pago se pierde aunque el socket no esté conectado. Si además hace falta una notificación push se decide con Juan (abajo). Recomendación para la app: incluir `expo-notifications` en el dev build que ya se está preparando, para no tener que hacer otro build después.
 
 **Pendiente con Juan:**
 - Una misma referencia y banco no se pueden reportar dos veces (`409 CONFLICTO`). ¿Basta con eso?
@@ -455,6 +458,7 @@ El pasajero se suscribe a los tramos que está mirando con `tramo:escuchar { tra
 | 409 | `SIN_TURNO` | El chofer manda ubicación, valida pagos o pone paradas sin turno |
 | 422 | `ONBOARDING_INCOMPLETO` | Intenta pagar sin teléfono |
 | 422 | `SIN_DATOS_PAGO` | La unidad todavía no tiene datos de pago móvil cargados |
+| 422 | `MONTO_INVALIDO` | El monto reportado no coincide con el que calcula el backend (`detalle.monto` trae el correcto) |
 | 422 | `TRAMO_INVALIDO` | El tramo no es de esa línea, o un tramo suburbano queda fuera de la escala del tabulador |
 | 429 | `DEMASIADOS_INTENTOS` | Límite de peticiones |
 | 500 | `ERROR_INTERNO` | Lo demás |
@@ -529,6 +533,10 @@ Como son datos de prueba, se propone **una migración que reemplaza el esquema**
 7. `shared/geo.js`, `/destino` y `/lugares/buscar`.
 8. Pago móvil.
 9. Mocks en `/mocks` para cada endpoint, desde el paso 2, para que la app y el panel avancen en paralelo.
+
+**Formato de `/mocks`:** un archivo por respuesta, con el método y la ruta en el nombre, más una variante por cada error. Ejemplos: `GET_turno.json`, `GET_turno.409_SIN_UNIDAD.json`, `GET_lineas_1_tramos_1_en-vivo.json`. Los eventos del socket van en `mocks/socket/` (`unidad-ubicacion.json`). Los mensajes de error se escriben como los leería el usuario. Los mocks del v2 se borran en el paso 1. La app puede importar estos JSON directamente, para que haya una sola versión.
+
+**Transición:** el v3 del backend se desarrolla en su propia rama y **`main` (y el servidor desplegado) siguen en v2** hasta que la app también esté en v3. Mientras tanto la app trabaja con mocks (sus etapas 1 a 6 no necesitan la API real). No hace falta un segundo servidor.
 
 **Para después:** tiempo estimado de llegada, historial de recorridos, verificación del teléfono por SMS y verificación automática de pagos con el banco.
 
