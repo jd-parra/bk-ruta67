@@ -421,6 +421,7 @@ interface PagoMovil {
 **Pendiente con Juan:**
 - Una misma referencia y banco no se pueden reportar dos veces (`409 CONFLICTO`). ¿Basta con eso?
 - ¿Qué pasa con un pago que nadie confirma? Propuesta: queda "reportado" y el admin de la línea lo ve en su resumen.
+- ¿El aviso al chofer va solo por socket y por la pantalla Pagos, o también por **notificación push**? Si es push, hace falta un proyecto de **Firebase** (su archivo de configuración va dentro del APK) y el backend envía las notificaciones. Configurarlo ahora evita otro dev build después.
 - Más adelante: verificación automática contra el banco.
 
 ---
@@ -554,7 +555,7 @@ Como son datos de prueba, se propone **una migración que reemplaza el esquema**
 - ✅ El admin de la línea da permisos a cada chofer: **"terminé por hoy"** y **editar paradas fijas**. Las **paradas provisionales** las pone cualquier chofer en turno, sin permiso, y se vencen solas.
 - ✅ Inicio = selector de tramos + mapa con el recorrido, cuántos en ruta, vista en cajas, el autobús elegido resaltado y tu ubicación.
 - ✅ "¿A dónde vas?": dirección o pin → autobuses que van hacia allá, o los más cercanos.
-- ✅ Mapa: Leaflet (lo que ya usa la app). Búsqueda de direcciones: Nominatim (OpenStreetMap), consultado desde el backend con caché.
+- ✅ Mapa: Leaflet con el mapa de **OpenStreetMap** (lo que ya usa la app). Búsqueda de direcciones: Nominatim (OpenStreetMap), consultado desde el backend con caché.
 - ✅ Teselas de OpenStreetMap para el desarrollo y las pruebas.
 - ⏳ Teselas para producción. Se sigue con el mapa de OpenStreetMap; lo que cambia es **desde dónde se sirve**, porque los servidores de la fundación (`tile.openstreetmap.org`) no admiten una app con tráfico real. **Recomendación:** para el piloto, servir nosotros el mapa de Mérida (por ejemplo, un archivo de Protomaps en nuestro servidor o un CDN: gratis y sin límites de terceros), o el plan gratuito de MapTiler si no se quiere mantener nada. Con Leaflet es cambiar una línea (la URL de las teselas). Decisión del equipo antes del piloto; no afecta al backend.
 - ⏳ Acceso de respaldo con teléfono y clave para choferes (§7.1).
