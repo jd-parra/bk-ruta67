@@ -14,7 +14,7 @@ Tres usuarios, tres caras:
 | Quién | Dónde | Qué hace |
 |---|---|---|
 | **Pasajero** | App móvil | Ve las rutas de los transportes y sus precios, cuántos autobuses hay en ruta y dónde van en un mapa interactivo. Guarda sus tramos para tenerlos a la mano. Busca qué autobuses lo llevan a una dirección. Paga por pago móvil |
-| **Chofer** (el que maneja o el que cobra) | App móvil, modo chofer | Elige la unidad en la que va y el tramo que hará, cambia de tramo, se pone fuera de servicio, pone paradas provisionales y valida los pagos móviles que le llegan. Con permiso: "terminé por hoy" y editar paradas |
+| **Chofer** (el que maneja o el que cobra) | App móvil, modo chofer | Trabaja en **su unidad fija** (la asigna el admin de la línea). Elige el tramo que hará, lo cambia si hay un imprevisto (un accidente, un cierre), se pone fuera de servicio, pone paradas provisionales y valida los pagos móviles que le llegan. Con permiso: "terminé por hoy" y editar paradas |
 | **Administrador de línea** | Panel web | Ajusta sus líneas y tramos (recorrido y paradas), los precios, las unidades y en qué línea está cada una, y sus choferes y sus permisos |
 
 Además existe la **central** (los dueños de la plataforma): da de alta las líneas y a sus administradores, y carga el tabulador de la gaceta.
@@ -74,7 +74,8 @@ interface Usuario {
   rol: Rol;
   categoria: Categoria;            // la declara el pasajero; el chofer la ve al validar un pago
   ubicacion: { lat: number; lng: number } | null;  // redondeada a 3 decimales (~100 m)
-  lineas: number[];                // códigos de línea: las que administra (admin_linea) o en las que trabaja (chofer)
+  lineas: number[];                // solo admin_linea: códigos de las líneas que administra
+  unidad?: Unidad | null;          // solo chofer: su unidad fija, asignada por el admin de la línea
   permisos?: Permisos;             // solo chofer (§8.5)
   onboarding?: Onboarding;         // solo pasajero (§7.2)
   creadoEn: string;
@@ -82,7 +83,7 @@ interface Usuario {
 
 interface Permisos {
   cerrarJornada: boolean;          // puede marcar "terminé por hoy"
-  editarParadas: boolean;          // puede editar el recorrido y las paradas fijas de los tramos de sus líneas
+  editarParadas: boolean;          // puede editar el recorrido y las paradas fijas de los tramos de la línea de su unidad
 }
 
 interface Linea {
@@ -283,9 +284,11 @@ interface Onboarding {
 
 ### 8.5 Chofer
 **Turno:**
-- `GET /turno` → `{ turno: Turno | null, permisos: Permisos, unidadesDisponibles: Unidad[] }` (las unidades de sus líneas que no tienen otro chofer en turno)
-- `POST /turno` `{ unidadCodigo, tramoCodigo, sentido }` → `Turno`: empieza a trabajar en esa unidad. Unidad ocupada → `409 CONFLICTO`.
-- `PUT /turno` `{ tramoCodigo?, sentido?, estado?: "en_parada" | "en_ruta", salidaEnMin?: number | null }` → `Turno`: cambia de tramo o de sentido, sale de la parada, etc. `salidaEnMin: null` = sin hora definida.
+El chofer **no elige unidad**: trabaja siempre en la que le asignó el admin de la línea. Lo que sí puede cambiar es el tramo que hace.
+
+- `GET /turno` → `{ turno: Turno | null, unidad: Unidad, permisos: Permisos }`. Chofer sin unidad asignada → `409 SIN_UNIDAD`.
+- `POST /turno` `{ tramoCodigo, sentido }` → `Turno`: empieza a trabajar en su unidad. El tramo tiene que ser de la línea de su unidad (si no, `422 TRAMO_INVALIDO`).
+- `PUT /turno` `{ tramoCodigo?, sentido?, estado?: "en_parada" | "en_ruta", salidaEnMin?: number | null }` → `Turno`: cambia de tramo (por ejemplo, por un accidente o un cierre en el que hacía) o de sentido, sale de la parada, etc. `salidaEnMin: null` = sin hora definida.
 - `DELETE /turno` → `204`: **fuera de servicio**. Termina el turno y libera la unidad, que puede volver a salir más tarde.
 - `DELETE /turno?finJornada=true` → `204`: **terminé por hoy**. Igual que el anterior, pero la unidad sale en su tramo como "ya no sale hoy" hasta las 04:00. Sin el permiso `cerrarJornada` → `403 SIN_PERMISO`.
 - `POST /ubicaciones` `{ lat, lng }` → `204` (cada 30 s mientras hay turno; sin turno → `409 SIN_TURNO`)
@@ -294,12 +297,12 @@ interface Onboarding {
 - `GET /turno/pagos?estado=reportado` → `PagoMovil[]`
 - `PUT /pagos/:id` `{ estado: "confirmado" | "rechazado", motivo? }` → `PagoMovil`
 
-**Paradas provisionales** (cualquier chofer en turno, **sin permiso**, en los tramos de sus líneas, para imprevistos como un accidente o un desvío):
+**Paradas provisionales** (cualquier chofer en turno, **sin permiso**, en los tramos de la línea de su unidad, para imprevistos como un accidente o un desvío):
 - `POST /lineas/:l/tramos/:t/paradas/provisionales` `{ sentido, nombre, lat, lng, despuesDeParadaId?, motivo, horas }` → `201 Parada`. `horas` de 1 a 12; por defecto, hasta el fin del día. Se vence sola.
 - `PUT /paradas/:id/suspension` `{ motivo, horas }` → `Parada` ("hoy no paro aquí" en una fija) · `DELETE /paradas/:id/suspension` → `204`
 - `DELETE /paradas/:id` → `204` (solo provisionales; la quita quien la creó, el admin de la línea o la central)
 
-**Recorrido y paradas fijas** (con permiso `editarParadas`): el mismo endpoint que el admin, `PUT /admin/lineas/:l/tramos/:t/recorridos` (§8.6), limitado a sus líneas. Sin permiso → `403 SIN_PERMISO`.
+**Recorrido y paradas fijas** (con permiso `editarParadas`): el mismo endpoint que el admin, `PUT /admin/lineas/:l/tramos/:t/recorridos` (§8.6), limitado a la línea de su unidad. Sin permiso → `403 SIN_PERMISO`.
 
 ```ts
 interface Turno {
@@ -321,7 +324,7 @@ Solo sobre las líneas que administra; otra línea → `403 ROL_INVALIDO`.
 - **Precios:** `GET /admin/lineas/:codigo/precios` → por tramo: precio por gaceta, tarifa manual, precio aplicado e historial de cambios.
 - **Unidades:** `GET /admin/unidades` · `POST /admin/unidades` `{ codigo, placa, lineaCodigo }` · `PUT /admin/unidades/:id` `{ placa?, lineaCodigo? }` (solo entre sus líneas) · `DELETE /admin/unidades/:id`
 - **Datos de pago por unidad:** `PUT /admin/unidades/:id/datos-pago` `{ banco, telefono, documento, titular }` → `DatosPago` (§10). `GET /admin/unidades` dice cuáles no tienen datos de pago.
-- **Choferes:** `GET /admin/choferes` · `POST /admin/choferes` `{ nombre, correo, telefono?, lineas, permisos? }` · `PUT /admin/choferes/:id` `{ nombre?, lineas?, permisos? }` · `DELETE /admin/choferes/:id`
+- **Choferes:** `GET /admin/choferes` · `POST /admin/choferes` `{ nombre, correo, telefono?, unidadCodigo, permisos? }` · `PUT /admin/choferes/:id` `{ nombre?, unidadCodigo?, permisos? }` (cambiar la unidad de un chofer solo lo hace el admin) · `DELETE /admin/choferes/:id`
 - **Paradas provisionales:** también puede crearlas y quitarlas (los mismos endpoints de §8.5).
 - **Resumen:** `GET /admin/resumen?desde=` → unidades en ruta, pagos confirmados y montos por tramo y por unidad.
 
@@ -384,7 +387,7 @@ Cada **unidad (buseta)** tiene sus propios datos de pago móvil, que carga el ad
 
 1. El pasajero toca la unidad en la que va (desde el tramo o desde el mapa). `GET /unidades/:codigo/pago` le muestra el **monto según su categoría** (calculado con §6) y los **datos de pago móvil de esa buseta**, con un botón para copiarlos.
 2. Paga desde la app de su banco y vuelve a reportar: `POST /pagos` `{ unidadCodigo, tramoCodigo, monto, referencia, bancoOrigen }`. El teléfono de origen es el de su perfil.
-3. El chofer en turno en esa unidad recibe el aviso (`pago:reportado`) en su pantalla de pagos: nombre, categoría, monto, referencia y teléfono. Lo compara con la notificación de su banco y **confirma o rechaza**.
+3. El chofer de esa unidad recibe el aviso (`pago:reportado`) en su pantalla de pagos: nombre, categoría, monto, referencia y teléfono. Lo compara con la notificación de su banco y **confirma o rechaza**.
 4. El pasajero recibe `pago:confirmado` o `pago:rechazado`.
 
 ```ts
@@ -430,7 +433,7 @@ El pasajero se suscribe a los tramos que está mirando con `tramo:escuchar { tra
 | `unidad:estado` | `UnidadEnVivo` (al empezar o terminar un turno, o al cambiar de tramo, sentido o estado) | Las mismas salas, y las del tramo anterior si cambió |
 | `tramo:actualizado` | `Tramo` (recorrido, paradas, provisionales que se crean o vencen, o precio) | `tramo:<l>-<t>` |
 | `tarifa:aviso` | `{ mensaje, vigenteDesde }` (se cargó un tabulador nuevo) | Todos los pasajeros |
-| `pago:reportado` | `PagoMovil` | `usuario:<chofer en turno de esa unidad>` |
+| `pago:reportado` | `PagoMovil` | `usuario:<chofer de esa unidad>` |
 | `pago:confirmado` / `pago:rechazado` | `PagoMovil` | `usuario:<pasajero>` |
 
 ---
@@ -445,7 +448,8 @@ El pasajero se suscribe a los tramos que está mirando con `tramo:escuchar { tra
 | 403 | `SIN_PERMISO` | El chofer no tiene el permiso que pide la acción (`cerrarJornada`, `editarParadas`) |
 | 403 | `SIN_ACCESO` | Entró con Google una cuenta que no está dada de alta para el panel |
 | 404 | `NO_ENCONTRADO` | Ruta o recurso que no existe |
-| 409 | `CONFLICTO` | Dato repetido (teléfono, placa, referencia de pago) o unidad ocupada |
+| 409 | `CONFLICTO` | Dato repetido (teléfono, placa, referencia de pago) |
+| 409 | `SIN_UNIDAD` | El chofer todavía no tiene una unidad asignada |
 | 409 | `SIN_TURNO` | El chofer manda ubicación, valida pagos o pone paradas sin turno |
 | 422 | `ONBOARDING_INCOMPLETO` | Intenta pagar sin teléfono |
 | 422 | `SIN_DATOS_PAGO` | La unidad todavía no tiene datos de pago móvil cargados |
@@ -473,7 +477,7 @@ El pasajero se suscribe a los tramos que está mirando con `tramo:escuchar { tra
 7. **Perfil:** teléfono, categoría, ubicación, tramos guardados y cerrar sesión.
 
 ### App: chofer
-1. **Empezar turno:** elegir la unidad en la que va (de sus líneas), el tramo y el sentido.
+1. **Empezar turno:** su unidad ya aparece (es la que le asignó el admin); solo elige el tramo y el sentido.
 2. **En turno:** unidad, tramo y sentido actuales, con botones para **cambiar de tramo**, invertir el sentido, "en la parada (sale en 5 · 10 · 15 min · sin hora)" / "en ruta", **"Fuera de servicio"** y, si tiene el permiso, **"Terminé por hoy"**. Envía la ubicación cada 30 s, también con la pantalla bloqueada.
 3. **Paradas:** "Poner parada provisional" (pin en el mapa, motivo, por cuántas horas) y "Hoy no paro aquí" sobre una fija. Con el permiso `editarParadas`, también editar el recorrido y las paradas fijas.
 4. **Pagos:** lista de pagos reportados, con confirmar o rechazar.
@@ -482,7 +486,7 @@ El pasajero se suscribe a los tramos que está mirando con `tramo:escuchar { tra
 1. **Líneas y tramos:** tipo de línea, km de cada tramo, y dibujar el recorrido y las paradas en el mapa, ida y vuelta.
 2. **Precios:** por tramo, lo que dice la gaceta, la tarifa manual (si hay) y el historial de cambios.
 3. **Unidades:** alta, placa, línea y **datos de pago móvil** de cada una (marca las que no los tienen).
-4. **Choferes:** alta por correo, sus líneas y sus **permisos** ("terminé por hoy", editar paradas).
+4. **Choferes:** alta por correo, **la unidad fija de cada uno** y sus **permisos** ("terminé por hoy", editar paradas).
 5. **Resumen:** mapa en vivo, unidades en ruta, paradas provisionales activas y pagos del día.
 
 ### Panel web: central
@@ -497,13 +501,14 @@ Como son datos de prueba, se propone **una migración que reemplaza el esquema**
 - **Se borran:** `boletos`, `cobros`, `conflictos`, `movimientos`, `billeteras`, `recargas`, `avisos`.
 - **Se quedan igual:** `tabuladores`, `feriados`, `ubicaciones_unidad` (solo la última).
 - **`usuarios`:** `google_sub UNIQUE NULL`, `correo UNIQUE NULL`, `foto_url`, `telefono UNIQUE NULL` (deja de ser obligatorio), `clave_hash NULL`, `rol` con los cuatro roles, `categoria`, `ubicacion_lat`/`ubicacion_lng`, `permisos JSONB DEFAULT '{}'`, `onboarding_omitidos TEXT[]`. Se quitan `categoria_verificada` y `bloqueado`.
-- **`usuarios_lineas`** `(usuario_id, linea_id)`: qué líneas administra o trabaja cada uno.
+- **`usuarios_lineas`** `(usuario_id, linea_id)`: qué líneas administra cada admin de línea.
+- **`unidades.chofer_id`** `UUID UNIQUE NULL`: el chofer fijo de cada unidad (un chofer, una unidad).
 - **`lineas`:** + `color`.
 - **`tramos`:** se quedan `km` y `tarifa_manual`; + `color`, `vuelta_igual_ida`, `ida_desde`, `ida_hasta`, `trazo_ida` (el `trazo` actual), `trazo_vuelta`, `archivado_en`.
 - **`paradas`** `(id, tramo_id, sentido, orden NUMERIC, nombre, lat, lng, tipo, motivo, hasta, suspendida_motivo, suspendida_hasta, creada_por, creado_en)`, migrando el JSON de `tramos.paradas`.
 - **`tramos_historial`** `(tramo_id, km, tarifa_manual, cambiado_por, cambiado_en)`.
 - **`unidades`:** se quita `recolector_id`; + `fin_jornada_hasta`, `ultimo_tramo_id`.
-- **`turnos`** `(id, unidad_id, chofer_id, tramo_id, sentido, estado, salida_estimada_en, iniciado_en, terminado_en, motivo_fin)`, con un índice único parcial que impide dos turnos abiertos en la misma unidad o para el mismo chofer.
+- **`turnos`** `(id, unidad_id, chofer_id, tramo_id, sentido, estado, salida_estimada_en, iniciado_en, terminado_en, motivo_fin)`, con un índice único parcial que impide dos turnos abiertos en la misma unidad.
 - **`tramos_guardados`** `(usuario_id, tramo_id, orden)`.
 - **`datos_pago_unidad`** `(unidad_id PK, banco, telefono, documento, titular, actualizado_por, actualizado_en)`.
 - **`pagos_movil`**, con `UNIQUE (banco_origen, referencia)`.
@@ -535,12 +540,12 @@ Como son datos de prueba, se propone **una migración que reemplaza el esquema**
 - ✅ Se entra con Google. El onboarding es guiado, paso a paso, y explica para qué sirve cada dato.
 - ✅ El teléfono es obligatorio (para reconocer los pagos) y por ahora se guarda **sin verificar**.
 - ✅ Tres caras: pasajero (app), chofer (app) y administrador de línea (panel). La central da de alta líneas y admins y carga la gaceta.
-- ✅ El chofer elige cada día la unidad, el tramo y el sentido, y termina con "Fuera de servicio".
+- ✅ Cada chofer tiene **una unidad fija**, asignada por el admin de la línea. Al empezar el turno elige el tramo y el sentido, puede cambiar de tramo si hay un imprevisto, y termina con "Fuera de servicio".
 - ✅ El admin de la línea da permisos a cada chofer: **"terminé por hoy"** y **editar paradas fijas**. Las **paradas provisionales** las pone cualquier chofer en turno, sin permiso, y se vencen solas.
 - ✅ Inicio = selector de tramos + mapa con el recorrido, cuántos en ruta, vista en cajas, el autobús elegido resaltado y tu ubicación.
 - ✅ "¿A dónde vas?": dirección o pin → autobuses que van hacia allá, o los más cercanos.
 - ✅ Mapa: Leaflet con teselas de OpenStreetMap (lo que ya usa la app). Búsqueda de direcciones: Nominatim (OpenStreetMap), consultado desde el backend con caché.
 - ⏳ Acceso de respaldo con teléfono y clave para choferes (§7.1).
 - ⏳ Detalles del pago móvil con Juan (§10).
-- ⏳ "Ajustar el tramo" del chofer: se interpretó como cambiar el tramo o el sentido que hace. Se confirma en el desarrollo.
+- ✅ "Ajustar el tramo" = el chofer cambia el tramo que hace ante un imprevisto (accidente, cierre).
 - ⏳ "Magic" en el onboarding: se interpretó como un asistente paso a paso. Se confirma en el desarrollo.
