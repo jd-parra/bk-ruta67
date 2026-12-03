@@ -29,7 +29,7 @@ Además existe la **central** (los dueños de la plataforma): da de alta las lí
 | **Tramo** | Un recorrido concreto dentro de la línea, de un punto a otro, con sus **km** (de ahí sale el precio), su trazo en el mapa y sus paradas. Una línea tiene uno o varios tramos. Es lo que el pasajero toma y guarda. | "Centro – Ejido" (9 km) y "Centro – La Parroquia" (6 km), los dos de "Mérida – Ejido" |
 | **Sentido** | La dirección en que se hace un tramo: **ida** o **vuelta**. La vuelta puede ser el mismo camino al revés o uno distinto (§5.2). El pasajero no elige sentido: cada unidad dice hacia dónde va. | Ida: Centro → Ejido · Vuelta: Ejido → Centro |
 | **Unidad** | Un autobús (buseta) concreto, con placa y número. Pertenece a una línea. | Unidad 102, placa AC456EF |
-| **Turno** | El rato en que un chofer trabaja en una unidad, desde que la elige hasta que se pone fuera de servicio. | |
+| **Turno** | El rato en que un chofer trabaja en **su unidad fija**, desde que lo empieza hasta que se pone fuera de servicio (o el backend lo cierra, §5.1). | |
 | **En ruta** | Una unidad con un chofer en turno que reporta su ubicación. | |
 
 ---
@@ -175,6 +175,7 @@ interface TramoGuardado {
 - Las que tienen un chofer en turno haciendo ese tramo, en cualquier sentido.
 - Las que **terminaron por hoy** en ese tramo: salen al final, como "ya no sale hoy", hasta las 04:00 del día siguiente.
 - Una unidad que lleva más de 5 min sin ubicación sale con `ubicacion: null` ("sin señal"). A los 20 min sin ubicación ni cambio de estado, el backend cierra el turno (`fuera_de_servicio`) y deja de salir.
+- **El backend también cierra el turno** si el admin le cambia la unidad a un chofer que está trabajando, o si borra al chofer o la unidad. En todos los casos le avisa al chofer con `turno:cerrado` (§11), y la app apaga el envío de ubicación. Si la app no recibió el aviso, `POST /ubicaciones` responde `409 SIN_TURNO`.
 
 ### 5.2 Ida y vuelta
 
@@ -298,7 +299,7 @@ El chofer **no elige unidad**: trabaja siempre en la que le asignó el admin de 
 - `PUT /pagos/:id` `{ estado: "confirmado" | "rechazado", motivo? }` → `PagoMovil`
 
 **Paradas provisionales** (cualquier chofer en turno, **sin permiso**, en los tramos de la línea de su unidad, para imprevistos como un accidente o un desvío):
-- `POST /lineas/:l/tramos/:t/paradas/provisionales` `{ sentido, nombre, lat, lng, despuesDeParadaId?, motivo, horas }` → `201 Parada`. `horas` de 1 a 12; por defecto, hasta el fin del día. Se vence sola.
+- `POST /lineas/:l/tramos/:t/paradas/provisionales` `{ sentido, nombre, lat, lng, despuesDeParadaId?, motivo, horas }` → `201 Parada`. Si no se manda `despuesDeParadaId`, el backend ubica la parada solo, según dónde cae el punto sobre el trazo de ese sentido (el chofer no tiene que elegirlo). `horas` de 1 a 12; por defecto, hasta el fin del día. Se vence sola.
 - `PUT /paradas/:id/suspension` `{ motivo, horas }` → `Parada` ("hoy no paro aquí" en una fija) · `DELETE /paradas/:id/suspension` → `204`
 - `DELETE /paradas/:id` → `204` (solo provisionales; la quita quien la creó, el admin de la línea o la central)
 
@@ -425,14 +426,15 @@ interface PagoMovil {
 
 `io(base, { auth: { token } })`. Salas: `usuario:<id>`, `tramo:<linea>-<tramo>`, `linea:<codigo>` (admins) y `central`.
 
-El pasajero se suscribe a los tramos que está mirando con `tramo:escuchar { tramos: ["1-1"] }` / `tramo:dejar`. Máximo 20. Al reconectar, la app los vuelve a emitir. Al cerrar sesión, la app desconecta el socket.
+El pasajero se suscribe a los tramos que está mirando con `tramo:escuchar { tramos: ["1-1"] }` / `tramo:dejar`. Máximo 20. Emitir `tramo:escuchar` para un tramo que ya se escucha no hace nada (no duplica eventos). Al reconectar, la app los vuelve a emitir. Al cerrar sesión, la app desconecta el socket.
 
 | Evento | Payload | Quién lo recibe |
 |---|---|---|
-| `unidad:ubicacion` | `{ unidadCodigo, lineaCodigo, tramoCodigo, sentido, lat, lng, actualizadoEn }` | `tramo:<l>-<t>`, `linea:<l>`, `central` |
+| `unidad:ubicacion` | `{ unidadCodigo, placa, lineaCodigo, tramoCodigo, sentido, hacia, estado, lat, lng, actualizadoEn }` (trae lo necesario para pintar una unidad nueva sin volver a pedir la lista) | `tramo:<l>-<t>`, `linea:<l>`, `central` |
 | `unidad:estado` | `UnidadEnVivo` (al empezar o terminar un turno, o al cambiar de tramo, sentido o estado) | Las mismas salas, y las del tramo anterior si cambió |
 | `tramo:actualizado` | `Tramo` (recorrido, paradas, provisionales que se crean o vencen, o precio) | `tramo:<l>-<t>` |
 | `tarifa:aviso` | `{ mensaje, vigenteDesde }` (se cargó un tabulador nuevo) | Todos los pasajeros |
+| `turno:cerrado` | `{ motivo: "sin_senal" \| "unidad_reasignada" \| "eliminado" }` (el backend cerró el turno, §5.1) | `usuario:<chofer>` |
 | `pago:reportado` | `PagoMovil` | `usuario:<chofer de esa unidad>` |
 | `pago:confirmado` / `pago:rechazado` | `PagoMovil` | `usuario:<pasajero>` |
 
@@ -544,7 +546,9 @@ Como son datos de prueba, se propone **una migración que reemplaza el esquema**
 - ✅ El admin de la línea da permisos a cada chofer: **"terminé por hoy"** y **editar paradas fijas**. Las **paradas provisionales** las pone cualquier chofer en turno, sin permiso, y se vencen solas.
 - ✅ Inicio = selector de tramos + mapa con el recorrido, cuántos en ruta, vista en cajas, el autobús elegido resaltado y tu ubicación.
 - ✅ "¿A dónde vas?": dirección o pin → autobuses que van hacia allá, o los más cercanos.
-- ✅ Mapa: Leaflet con teselas de OpenStreetMap (lo que ya usa la app). Búsqueda de direcciones: Nominatim (OpenStreetMap), consultado desde el backend con caché.
+- ✅ Mapa: Leaflet (lo que ya usa la app). Búsqueda de direcciones: Nominatim (OpenStreetMap), consultado desde el backend con caché.
+- ✅ Teselas de OpenStreetMap para el desarrollo y las pruebas.
+- ⏳ Teselas para producción. Se sigue con el mapa de OpenStreetMap; lo que cambia es **desde dónde se sirve**, porque los servidores de la fundación (`tile.openstreetmap.org`) no admiten una app con tráfico real. **Recomendación:** para el piloto, servir nosotros el mapa de Mérida (por ejemplo, un archivo de Protomaps en nuestro servidor o un CDN: gratis y sin límites de terceros), o el plan gratuito de MapTiler si no se quiere mantener nada. Con Leaflet es cambiar una línea (la URL de las teselas). Decisión del equipo antes del piloto; no afecta al backend.
 - ⏳ Acceso de respaldo con teléfono y clave para choferes (§7.1).
 - ⏳ Detalles del pago móvil con Juan (§10).
 - ✅ "Ajustar el tramo" = el chofer cambia el tramo que hace ante un imprevisto (accidente, cierre).
