@@ -1,6 +1,6 @@
 # Pasaje: contrato v3
 
-> **Estado: aprobado por el equipo (2026-12-03).** Los cambios se avisan antes de tocar código. Reemplaza por completo a `CONTRATO.md` (v2): los boletos firmados, el saldo y el cobro por NFC/QR desaparecen. Las tarifas por gaceta se quedan igual.
+> **Estado: aprobado por el equipo (2026-12-03).** Los cambios se avisan antes de tocar código. Reemplaza por completo a `CONTRATO.md` (v2): los boletos firmados, el saldo y el cobro por NFC/QR **se desactivan y quedan ocultos, sin borrarse** (§3.1). Las tarifas por gaceta se quedan igual.
 > Ciudad piloto: Mérida, Venezuela.
 
 ---
@@ -34,18 +34,38 @@ Además existe la **central** (los dueños de la plataforma): da de alta las lí
 
 ---
 
-## 3. Qué se va y qué se queda del v2
+## 3. Qué se desactiva y qué se queda del v2
 
-| Se va | Se queda (con cambios) |
+| Se desactiva y queda oculto (**no se borra**) | Se queda (con cambios) |
 |---|---|
 | Boletos firmados, `shared/boleto.js`, `shared/protocolo.js`, llaves Ed25519 | Usuarios, roles y JWT propio (ahora se entra con Google) |
 | NFC, HCE, QR, `/sync/cobros`, `/sync/recibos`, doble gasto, conflictos | **Tarifas por gaceta**: tabulador, `shared/tarifa.js`, feriados, descuentos y precio manual |
 | Billetera, recargas, movimientos, reservas, `tarifaMaximaRed` | Líneas, tramos, trazo y paradas |
 | `/recolector/paquete`, revocados, frecuentes | Unidades y su ubicación en vivo (`POST /ubicaciones`, `unidad:ubicacion`) |
-| Verificación de categoría por la central | Socket.IO, convenciones de la API y formato de errores |
-| Rol `recolector` (pasa a ser `chofer`) | Paleta morada |
+| | Socket.IO, convenciones de la API y formato de errores |
+| | Paleta morada |
+
+Además cambian dos cosas que no son de pagos: el rol `recolector` pasa a ser `chofer`, y la central deja de verificar la categoría del pasajero.
 
 La rama `fix/boletos-aumento-pasaje` queda sin efecto.
+
+### 3.1 Cómo se desactivan los pagos del v2
+
+**Regla:** los pagos del v2 **no se borran**. Se apagan con una variable, se ocultan y se conservan (código, pruebas, mocks, tablas y módulos nativos) para poder reactivarlos.
+
+**Backend:**
+- Variable **`PAGOS_V2`** en `src/config/index.js`, por defecto `false`. Apagada:
+  - las rutas del v2 no se montan (`/billetera`, `/recargas`, `/movimientos`, `/boletos*`, `/sync/cobros`, `/sync/recibos`, `/recolector/paquete`, `/recolector/cobros`, `/me/frecuentes`): responden `404 NO_ENCONTRADO`;
+  - el job de vencer boletos no corre y no se emiten `cobro:confirmado` ni `paquete:actualizado`.
+- **No se borra nada:** los módulos del v2, `shared/boleto.js`, `shared/protocolo.js`, `tarifaMaximaRed`, las llaves de desarrollo y las pruebas se quedan. Los mocks del v2 pasan a `mocks/v2/`.
+- **Base de datos:** las tablas del v2 se quedan. Las migraciones del v3 son **aditivas**: no borran tablas ni columnas que use el v2 (§14).
+- **Pruebas:** las del v2 siguen corriendo, con `PAGOS_V2` encendido. Si un cambio del v3 las rompe (por ejemplo, `recolector` → `chofer`), se adapta el código del v2; no se borra.
+
+**App (detalle en el `PLAN_V3.md` del frontend, §1):**
+- Variable **`EXPO_PUBLIC_PAGOS_V2`**, por defecto `false`. Apagada: las pantallas de pagos del v2 (Pagar por NFC/QR, Recargar, Historial, Cobrar, Cobros de hoy y el saldo de Inicio) no aparecen en la navegación, no arrancan sus tareas (renovar boletos, subir cobros y recibos) y la app no llama a los endpoints del v2.
+- **No se borra nada:** el código, las pruebas y los módulos nativos (NFC, HCE, cámara, QR, SQLite) se quedan en el APK, para reactivar sin otro build. El HCE solo responde con la pantalla Pagar abierta, así que, oculta, nunca responde.
+
+**Reactivar** es encender las dos variables. Puede hacer falta adaptar ese código al v3 (entrar con Google, rol `chofer`), pero no reescribirlo.
 
 ---
 
@@ -206,7 +226,7 @@ Ejemplo con la semilla (urbano mínimo 200 Bs; suburbano: hasta 10 km 280 Bs, m�
 - "Centro – Chorros de Milla" (urbana) → 200 Bs; estudiante 100 Bs.
 - "Centro – Ejido" (suburbana, 9 km) → 280 Bs; estudiante 140 Bs.
 
-La función ya existe en **`shared/tarifa.js`**, con pruebas. Se quita solo `tarifaMaximaRed`, que era para los boletos.
+La función ya existe en **`shared/tarifa.js`**, con pruebas. `tarifaMaximaRed` (lo que reservaban los boletos) se queda, sin uso mientras los pagos del v2 estén apagados.
 
 **Lo que ajusta el administrador de la línea** ("ajuste de precios"):
 - Los **km** de cada tramo y el **tipo** de la línea, que deciden el precio por gaceta.
@@ -503,18 +523,18 @@ Líneas, administradores de línea, tabuladores de la gaceta y feriados.
 
 ## 14. Base de datos
 
-Como son datos de prueba, se propone **una migración que reemplaza el esquema** en lugar de muchas migraciones pequeñas.
+Las migraciones del v3 son **aditivas**: no borran tablas ni columnas del v2, para que sus pagos se puedan reactivar (§3.1).
 
-- **Se borran:** `boletos`, `cobros`, `conflictos`, `movimientos`, `billeteras`, `recargas`, `avisos`.
+- **Se quedan sin uso** (pagos del v2 apagados): `boletos`, `cobros`, `conflictos`, `movimientos`, `billeteras`, `recargas`, `avisos`.
 - **Se quedan igual:** `tabuladores`, `feriados`, `ubicaciones_unidad` (solo la última).
-- **`usuarios`:** `google_sub UNIQUE NULL`, `correo UNIQUE NULL`, `foto_url`, `telefono UNIQUE NULL` (deja de ser obligatorio), `clave_hash NULL`, `rol` con los cuatro roles, `categoria`, `ubicacion_lat`/`ubicacion_lng`, `permisos JSONB DEFAULT '{}'`, `onboarding_omitidos TEXT[]`. Se quitan `categoria_verificada` y `bloqueado`.
+- **`usuarios`:** `google_sub UNIQUE NULL`, `correo UNIQUE NULL`, `foto_url`, `telefono UNIQUE NULL` (deja de ser obligatorio), `clave_hash NULL`, `rol`: se agregan `chofer` y `admin_linea`, y los `recolector` que existen pasan a `chofer`, `categoria`, `ubicacion_lat`/`ubicacion_lng`, `permisos JSONB DEFAULT '{}'`, `onboarding_omitidos TEXT[]`. `categoria_verificada` y `bloqueado` se quedan (los usa el v2).
 - **`usuarios_lineas`** `(usuario_id, linea_id)`: qué líneas administra cada admin de línea.
 - **`unidades.chofer_id`** `UUID UNIQUE NULL`: el chofer fijo de cada unidad (un chofer, una unidad).
 - **`lineas`:** + `color`.
-- **`tramos`:** se quedan `km` y `tarifa_manual`; + `color`, `vuelta_igual_ida`, `ida_desde`, `ida_hasta`, `trazo_ida` (el `trazo` actual), `trazo_vuelta`, `archivado_en`.
+- **`tramos`:** se quedan `km` y `tarifa_manual`; + `color`, `vuelta_igual_ida`, `ida_desde`, `ida_hasta`, `trazo_vuelta`, `archivado_en`; el `trazo` actual se queda como el de ida.
 - **`paradas`** `(id, tramo_id, sentido, orden NUMERIC, nombre, lat, lng, tipo, motivo, hasta, suspendida_motivo, suspendida_hasta, creada_por, creado_en)`, migrando el JSON de `tramos.paradas`.
 - **`tramos_historial`** `(tramo_id, km, tarifa_manual, cambiado_por, cambiado_en)`.
-- **`unidades`:** se quita `recolector_id`; + `fin_jornada_hasta`, `ultimo_tramo_id`.
+- **`unidades`:** `recolector_id` se queda, sin uso; + `fin_jornada_hasta`, `ultimo_tramo_id`.
 - **`turnos`** `(id, unidad_id, chofer_id, tramo_id, sentido, estado, salida_estimada_en, iniciado_en, terminado_en, motivo_fin)`, con un índice único parcial que impide dos turnos abiertos en la misma unidad.
 - **`tramos_guardados`** `(usuario_id, tramo_id, orden)`.
 - **`datos_pago_unidad`** `(unidad_id PK, banco, telefono, documento, titular, actualizado_por, actualizado_en)`.
@@ -525,7 +545,7 @@ Como son datos de prueba, se propone **una migración que reemplaza el esquema**
 
 ## 15. Orden sugerido (backend)
 
-1. Migración del esquema nuevo, semilla v3 y borrar los módulos de boletos, cobros, sincronización y billetera.
+1. Migraciones aditivas del v3 y semilla v3. Apagar los pagos del v2 con `PAGOS_V2=false` (§3.1): sus rutas no se montan, pero el código, las pruebas y las tablas se quedan.
 2. `POST /auth/google`, `/me`, onboarding.
 3. Líneas, tramos, recorridos, paradas y precios por gaceta (`/lineas` y `/admin/*`).
 4. Turnos del chofer, permisos, ubicaciones, `en-vivo`, `/mapa/unidades` y el socket por tramo.
@@ -535,7 +555,7 @@ Como son datos de prueba, se propone **una migración que reemplaza el esquema**
 8. Pago móvil.
 9. Mocks en `/mocks` para cada endpoint, desde el paso 2, para que la app y el panel avancen en paralelo.
 
-**Formato de `/mocks`:** un archivo por respuesta, con el método y la ruta en el nombre, más una variante por cada error. Ejemplos: `GET_turno.json`, `GET_turno.409_SIN_UNIDAD.json`, `GET_lineas_1_tramos_1_en-vivo.json`. Los eventos del socket van en `mocks/socket/` (`unidad-ubicacion.json`). Los mensajes de error se escriben como los leería el usuario. Los mocks del v2 se borran en el paso 1. La app puede importar estos JSON directamente, para que haya una sola versión.
+**Formato de `/mocks`:** un archivo por respuesta, con el método y la ruta en el nombre, más una variante por cada error. Ejemplos: `GET_turno.json`, `GET_turno.409_SIN_UNIDAD.json`, `GET_lineas_1_tramos_1_en-vivo.json`. Los eventos del socket van en `mocks/socket/` (`unidad-ubicacion.json`). Los mensajes de error se escriben como los leería el usuario. Los mocks del v2 pasan a `mocks/v2/`. La app puede importar estos JSON directamente, para que haya una sola versión.
 
 **Transición:** el v3 del backend se desarrolla en su propia rama y **`main` (y el servidor desplegado) siguen en v2** hasta que la app también esté en v3. Mientras tanto la app trabaja con mocks (sus etapas 1 a 6 no necesitan la API real). No hace falta un segundo servidor.
 
@@ -545,7 +565,8 @@ Como son datos de prueba, se propone **una migración que reemplaza el esquema**
 
 ## 16. Decisiones
 
-- ✅ Sin boletos, sin saldo y sin NFC/QR: el pago es pago móvil directo al autobús, y el chofer lo valida.
+- ✅ El pago del v3 es pago móvil directo al autobús, y el chofer lo valida.
+- ✅ Los pagos del v2 (boletos, saldo, recargas, NFC/HCE/QR, sincronización de cobros) **no se borran: se desactivan y quedan ocultos** en el backend y en la app (§3.1), para poder reactivarlos.
 - ✅ Los datos de pago móvil van **por unidad** (cada buseta tiene los suyos).
 - ✅ Los precios salen del **tabulador de la gaceta**, por tipo de línea y km, como en el v2. El admin de la línea ajusta los km y puede poner una tarifa manual.
 - ✅ Se entra con Google. El onboarding es guiado, paso a paso, y explica para qué sirve cada dato.
