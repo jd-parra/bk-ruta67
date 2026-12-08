@@ -1,0 +1,6 @@
+{
+  "error": {
+    "codigo": "ROL_INVALIDO",
+    "mensaje": "No tienes permiso para hacer esto"
+  }
+}

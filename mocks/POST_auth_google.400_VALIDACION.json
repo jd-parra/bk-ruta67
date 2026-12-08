@@ -1,0 +1,12 @@
+{
+  "error": {
+    "codigo": "VALIDACION",
+    "mensaje": "Falta el token de Google",
+    "detalle": [
+      {
+        "campo": "idToken",
+        "mensaje": "Falta el token de Google"
+      }
+    ]
+  }
+}

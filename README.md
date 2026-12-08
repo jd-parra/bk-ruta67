@@ -12,7 +12,8 @@ npm run bd:reiniciar    # migraciones + semilla en la BD de .env (¡borra los da
 npm run dev             # http://localhost:3000/api/v1/salud
 npm test                # siempre usa la BD local de pruebas
 npm run demo            # flujo completo contra el backend corriendo (login → boletos → cobro → corrección)
-npm run mocks           # regenera mocks/ con respuestas reales (BD local de pruebas)
+npm run mocks           # regenera mocks/ (v3) con respuestas reales (BD local de pruebas)
+npm run mocks:v2        # regenera mocks/v2/ (pagos del v2)
 npm run bd:respaldo     # respaldo de la BD de .env en respaldos/ (hazlo antes de cambios grandes)
 ```
 
@@ -20,7 +21,11 @@ Para usar Supabase, pon en `.env` la URL del **Transaction pooler** (puerto 6543
 
 En la transición al [Contrato v3](CONTRATO_V3.md), los pagos legados se arrancan apagados.
 Pon `PAGOS_V2=true` en `.env` antes de arrancar el backend si vas a ejecutar el demo de boletos.
-`npm test` y `npm run mocks` los habilitan para sus procesos de pruebas.
+`npm test` y `npm run mocks:v2` los habilitan para sus procesos de pruebas.
+
+Los mocks del v3 (`mocks/`) siguen el formato del contrato v3 §15: un archivo por respuesta con el
+método y la ruta en el nombre (`GET_me.json`), y una variante por error (`PATCH_me.409_CONFLICTO.json`)
+o por rol (`GET_me.chofer.json`). Los del v2 están en `mocks/v2/`.
 
 ## `shared/` para la app
 

@@ -1,0 +1,41 @@
+{
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2wiOiJwYXNhamVybyIsImlhdCI6MTc5Njc0NTU3OCwiZXhwIjoxNzk3MzUwMzc4LCJzdWIiOiIwOWY1NzIxZi04NGQzLTQ2M2YtYjZjMC03NTkzZDU2Mzc5OTYifQ.SGy6E-QZzD554MSJta4DhYI-hChllKVEeCp0PN7kDXs",
+  "usuario": {
+    "id": "09f5721f-84d3-463f-b6c0-7593d5637996",
+    "nombre": "Sofía Nueva",
+    "correo": "sofia.nueva@gmail.com",
+    "fotoUrl": "https://lh3.googleusercontent.com/a/ejemplo",
+    "telefono": null,
+    "rol": "pasajero",
+    "categoria": "general",
+    "ubicacion": null,
+    "lineas": [],
+    "onboarding": {
+      "completo": true,
+      "pasos": [
+        {
+          "id": "telefono",
+          "estado": "pendiente",
+          "obligatorio": false
+        },
+        {
+          "id": "ubicacion",
+          "estado": "pendiente",
+          "obligatorio": false
+        },
+        {
+          "id": "tramos",
+          "estado": "pendiente",
+          "obligatorio": false
+        },
+        {
+          "id": "categoria",
+          "estado": "pendiente",
+          "obligatorio": false
+        }
+      ]
+    },
+    "creadoEn": "2026-12-08T15:59:38.480Z"
+  },
+  "nuevo": true
+}

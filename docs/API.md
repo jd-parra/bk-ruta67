@@ -2,9 +2,9 @@
 
 Base: `http://<ip-del-backend>:<puerto>/api/v1`. Montos en **céntimos**. Fechas ISO 8601 UTC.
 Auth: `Authorization: Bearer <token>` (sale de login o registro).
-Ejemplos reales de cada respuesta: carpeta [`mocks/`](../mocks) (se regeneran con `npm run mocks`).
+Ejemplos reales de cada respuesta: carpeta [`mocks/v2/`](../mocks/v2) (se regeneran con `npm run mocks:v2`).
 
-Errores, siempre: `{ "error": { "codigo", "mensaje", "detalle?" } }`. `mensaje` se puede mostrar tal cual. Ver [`mocks/errores-ejemplo.json`](../mocks/errores-ejemplo.json).
+Errores, siempre: `{ "error": { "codigo", "mensaje", "detalle?" } }`. `mensaje` se puede mostrar tal cual. Ver [`mocks/v2/errores-ejemplo.json`](../mocks/v2/errores-ejemplo.json).
 
 ## Sin token
 

@@ -1,0 +1,6 @@
+{
+  "error": {
+    "codigo": "NO_AUTENTICADO",
+    "mensaje": "No pudimos verificar tu cuenta de Google. Intenta de nuevo"
+  }
+}

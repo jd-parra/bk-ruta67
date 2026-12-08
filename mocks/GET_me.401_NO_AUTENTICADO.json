@@ -1,0 +1,6 @@
+{
+  "error": {
+    "codigo": "NO_AUTENTICADO",
+    "mensaje": "Debes iniciar sesión"
+  }
+}

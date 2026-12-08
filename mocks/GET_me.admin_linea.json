@@ -1,0 +1,15 @@
+{
+  "id": "00000000-0000-4000-8000-000000000010",
+  "nombre": "Elena Admin",
+  "correo": "elena.admin@ruta67.test",
+  "fotoUrl": null,
+  "telefono": "04140000010",
+  "rol": "admin_linea",
+  "categoria": "general",
+  "ubicacion": null,
+  "lineas": [
+    1,
+    3
+  ],
+  "creadoEn": "2026-12-08T15:59:37.639Z"
+}

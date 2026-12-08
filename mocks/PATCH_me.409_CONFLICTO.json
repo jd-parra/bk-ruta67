@@ -1,0 +1,6 @@
+{
+  "error": {
+    "codigo": "CONFLICTO",
+    "mensaje": "Ese teléfono ya está registrado en otra cuenta"
+  }
+}

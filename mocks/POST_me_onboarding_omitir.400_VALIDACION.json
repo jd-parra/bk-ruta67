@@ -1,0 +1,12 @@
+{
+  "error": {
+    "codigo": "VALIDACION",
+    "mensaje": "Ese paso no existe",
+    "detalle": [
+      {
+        "campo": "paso",
+        "mensaje": "Ese paso no existe"
+      }
+    ]
+  }
+}

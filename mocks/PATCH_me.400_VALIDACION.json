@@ -1,0 +1,12 @@
+{
+  "error": {
+    "codigo": "VALIDACION",
+    "mensaje": "El teléfono debe tener 11 dígitos y empezar por 04",
+    "detalle": [
+      {
+        "campo": "telefono",
+        "mensaje": "El teléfono debe tener 11 dígitos y empezar por 04"
+      }
+    ]
+  }
+}

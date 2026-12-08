@@ -1,0 +1,18 @@
+{
+  "id": "00000000-0000-4000-8000-000000000002",
+  "nombre": "Luis Recolector",
+  "correo": "luis.recolector@ruta67.test",
+  "fotoUrl": null,
+  "telefono": "04140000002",
+  "rol": "recolector",
+  "categoria": "general",
+  "ubicacion": null,
+  "lineas": [],
+  "unidad": {
+    "id": "4ee0b9e4-dbda-4f58-b94f-a4236f9255a9",
+    "codigo": 101,
+    "placa": "AB123CD",
+    "lineaCodigo": 1
+  },
+  "creadoEn": "2026-12-08T15:59:37.639Z"
+}

@@ -1,5 +1,6 @@
-// Genera mocks/*.json con respuestas REALES de la API (BD de pruebas local), para el front.
-//   npm run mocks
+// Genera mocks/v2/*.json (los del v2, con PAGOS_V2 encendido) con respuestas REALES de la API
+// (BD de pruebas local), para el front. Los del v3 los genera scripts/generarMocksV3.js.
+//   npm run mocks:v2
 // Borra y vuelve a sembrar la BD de pruebas; nunca toca Supabase.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import request from 'supertest';
@@ -10,12 +11,12 @@ import { migrar } from '../src/bd/migrar.js';
 import { sembrar } from '../src/bd/semilla.js';
 
 if (config.entorno !== 'test') {
-  console.error('Corre con NODE_ENV=test (npm run mocks lo hace por ti)');
+  console.error('Corre con NODE_ENV=test (npm run mocks:v2 lo hace por ti)');
   process.exit(1);
 }
 
 const app = crearApp();
-const CARPETA = new URL('../mocks/', import.meta.url);
+const CARPETA = new URL('../mocks/v2/', import.meta.url);
 const tokens = {};
 
 const guardar = (nombre, datos) =>
@@ -132,7 +133,7 @@ async function main() {
     validacion: await llamar('post', '/auth/login', { cuerpo: { telefono: '123' } }),
   });
 
-  console.log('mocks/ actualizados');
+  console.log('mocks/v2/ actualizados');
 }
 
 main()

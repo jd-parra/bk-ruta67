@@ -1,0 +1,40 @@
+{
+  "id": "09f5721f-84d3-463f-b6c0-7593d5637996",
+  "nombre": "Sofía Nueva",
+  "correo": "sofia.nueva@gmail.com",
+  "fotoUrl": "https://lh3.googleusercontent.com/a/ejemplo",
+  "telefono": "04241234567",
+  "rol": "pasajero",
+  "categoria": "general",
+  "ubicacion": {
+    "lat": 8.593,
+    "lng": -71.145
+  },
+  "lineas": [],
+  "onboarding": {
+    "completo": true,
+    "pasos": [
+      {
+        "id": "telefono",
+        "estado": "listo",
+        "obligatorio": false
+      },
+      {
+        "id": "ubicacion",
+        "estado": "listo",
+        "obligatorio": false
+      },
+      {
+        "id": "tramos",
+        "estado": "pendiente",
+        "obligatorio": false
+      },
+      {
+        "id": "categoria",
+        "estado": "pendiente",
+        "obligatorio": false
+      }
+    ]
+  },
+  "creadoEn": "2026-12-08T15:59:38.480Z"
+}
