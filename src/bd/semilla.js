@@ -1,4 +1,4 @@
-// Borra todos los datos y carga la semilla del §13 del contrato.
+// Borra todos los datos y carga la semilla (CONTRATO.md §13 más lo del contrato v3).
 //   npm run bd:semilla
 // Se niega a correr en producción.
 import { fileURLToPath } from 'node:url';
@@ -8,6 +8,7 @@ import { conTransaccion, pool } from './pool.js';
 import {
   FERIADOS_SEMILLA,
   LINEAS_SEMILLA,
+  RECORRIDOS_SEMILLA,
   TABULADOR_SEMILLA,
   UNIDADES_SEMILLA,
   USUARIOS_SEMILLA,
@@ -15,6 +16,13 @@ import {
 
 const COSTO_BCRYPT = 10;
 const TABLAS = [
+  'cache_geocodificacion',
+  'tramos_guardados',
+  'turnos',
+  'lineas_historial',
+  'tramos_historial',
+  'paradas',
+  'usuarios_lineas',
   'avisos',
   'ubicaciones_unidad',
   'movimientos',
@@ -52,6 +60,8 @@ export async function sembrar() {
     await insertarTabulador(cliente, TABULADOR_SEMILLA);
     await insertarFeriados(cliente, FERIADOS_SEMILLA);
     const idsLineas = await insertarLineas(cliente, LINEAS_SEMILLA);
+    await insertarRecorridos(cliente, RECORRIDOS_SEMILLA, idsLineas);
+    await insertarAdminsLinea(cliente, USUARIOS_SEMILLA, idsLineas);
     await insertarUnidades(cliente, UNIDADES_SEMILLA, idsLineas);
   });
 }
@@ -60,16 +70,18 @@ async function insertarUsuarios(cliente, usuarios) {
   for (const u of usuarios) {
     await cliente.query(
       `INSERT INTO pasaje.usuarios
-         (id, nombre, telefono, clave_hash, rol, categoria, categoria_verificada)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+         (id, nombre, telefono, correo, clave_hash, rol, categoria, categoria_verificada, permisos)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
       [
         u.id,
         u.nombre,
         u.telefono,
+        u.correo ?? null,
         u.claveHash,
         u.rol,
         u.categoria ?? 'general',
         u.categoriaVerificada ?? false,
+        JSON.stringify(u.permisos ?? {}),
       ],
     );
     if (u.rol === 'pasajero') {
@@ -108,27 +120,76 @@ export async function insertarLineas(cliente, lineas) {
   const ids = new Map();
   for (const linea of lineas) {
     const { rows } = await cliente.query(
-      'INSERT INTO pasaje.lineas (codigo, nombre, tipo) VALUES ($1, $2, $3) RETURNING id',
-      [linea.codigo, linea.nombre, linea.tipo],
+      `INSERT INTO pasaje.lineas (codigo, nombre, tipo, color)
+       VALUES ($1, $2, $3, coalesce($4, '#6D28D9')) RETURNING id`,
+      [linea.codigo, linea.nombre, linea.tipo, linea.color ?? null],
     );
     ids.set(linea.codigo, rows[0].id);
     for (const tramo of linea.tramos) {
       await cliente.query(
-        'INSERT INTO pasaje.tramos (linea_id, codigo, nombre, km) VALUES ($1, $2, $3, $4)',
-        [rows[0].id, tramo.codigo, tramo.nombre, tramo.km],
+        `INSERT INTO pasaje.tramos (linea_id, codigo, nombre, km, ida_desde, ida_hasta)
+         VALUES ($1, $2, $3, $4, $5, $6)`,
+        [
+          rows[0].id,
+          tramo.codigo,
+          tramo.nombre,
+          tramo.km,
+          tramo.desde ?? null,
+          tramo.hasta ?? null,
+        ],
       );
     }
   }
   return ids;
 }
 
+/**
+ * Trazo de ida y paradas fijas de ida de cada tramo (la vuelta es igual a la ida).
+ * @param {import('pg').PoolClient} cliente
+ * @param {Record<string, { trazo: number[][], paradas: { nombre: string, lat: number, lng: number }[] }>} recorridos
+ * @param {Map<number, string>} idsLineas
+ */
+async function insertarRecorridos(cliente, recorridos, idsLineas) {
+  for (const [clave, { trazo, paradas }] of Object.entries(recorridos)) {
+    const [lineaCodigo, tramoCodigo] = clave.split('-').map(Number);
+    const { rows } = await cliente.query(
+      'UPDATE pasaje.tramos SET trazo = $3 WHERE linea_id = $1 AND codigo = $2 RETURNING id',
+      [idsLineas.get(lineaCodigo), tramoCodigo, JSON.stringify(trazo)],
+    );
+    for (const [indice, parada] of paradas.entries()) {
+      await cliente.query(
+        `INSERT INTO pasaje.paradas (tramo_id, sentido, orden, nombre, lat, lng, tipo)
+         VALUES ($1, 'ida', $2, $3, $4, $5, 'fija')`,
+        [rows[0].id, indice + 1, parada.nombre, parada.lat, parada.lng],
+      );
+    }
+  }
+}
+
+async function insertarAdminsLinea(cliente, usuarios, idsLineas) {
+  for (const admin of usuarios.filter((u) => u.lineas)) {
+    for (const codigo of admin.lineas) {
+      await cliente.query(
+        'INSERT INTO pasaje.usuarios_lineas (usuario_id, linea_id) VALUES ($1, $2)',
+        [admin.id, idsLineas.get(codigo)],
+      );
+    }
+  }
+}
+
 async function insertarUnidades(cliente, unidades, idsLineas) {
+  const idPorTelefono = (telefono) => USUARIOS_SEMILLA.find((u) => u.telefono === telefono)?.id;
   for (const unidad of unidades) {
-    const recolector = USUARIOS_SEMILLA.find((u) => u.telefono === unidad.recolector);
     await cliente.query(
-      `INSERT INTO pasaje.unidades (codigo, placa, linea_id, recolector_id)
-       VALUES ($1, $2, $3, $4)`,
-      [unidad.codigo, unidad.placa, idsLineas.get(unidad.linea), recolector.id],
+      `INSERT INTO pasaje.unidades (codigo, placa, linea_id, recolector_id, chofer_id)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [
+        unidad.codigo,
+        unidad.placa,
+        idsLineas.get(unidad.linea),
+        idPorTelefono(unidad.recolector) ?? null,
+        idPorTelefono(unidad.chofer) ?? null,
+      ],
     );
   }
 }

@@ -10,7 +10,7 @@ const contar = async (tabla) =>
   (await pool.query(`SELECT count(*)::int AS n FROM pasaje.${tabla}`)).rows[0].n;
 
 test('la semilla carga usuarios, líneas, tramos, unidades y tabulador', async () => {
-  assert.equal(await contar('usuarios'), 6);
+  assert.equal(await contar('usuarios'), 10); // 6 del v2 + 3 choferes y 1 admin de línea (v3)
   assert.equal(await contar('billeteras'), 3); // solo pasajeros
   assert.equal(await contar('lineas'), 3);
   assert.equal(await contar('tramos'), 5);
