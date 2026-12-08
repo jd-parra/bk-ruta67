@@ -2,6 +2,7 @@
 
 > **Estado: aprobado por el equipo (2026-12-03).** Los cambios se avisan antes de tocar código. Reemplaza por completo a `CONTRATO.md` (v2): los boletos firmados, el saldo y el cobro por NFC/QR **se desactivan y quedan ocultos, sin borrarse** (§3.1). Las tarifas por gaceta se quedan igual.
 > Ciudad piloto: Mérida, Venezuela.
+> **Cambio 2026-12-07:** el teléfono deja de ser obligatorio en el onboarding. Se entra solo con el correo de Google y el teléfono se pide antes del primer pago móvil (§7.2, §16).
 
 ---
 
@@ -265,7 +266,7 @@ interface Onboarding {
 
 | Paso | Obligatorio | Para qué se le dice al usuario | Cómo se completa |
 |---|---|---|---|
-| `telefono` | **Sí** | "Tu número aparece en el pago móvil: así el chofer reconoce que el pago es tuyo." | `PATCH /me { telefono }` (se guarda sin verificar) |
+| `telefono` | No (**sí antes de pagar**) | "Tu número aparece en el pago móvil: así el chofer reconoce que el pago es tuyo." | `PATCH /me { telefono }` (se guarda sin verificar) |
 | `ubicacion` | No | "Para mostrarte primero los tramos que pasan cerca de ti." | Permiso de ubicación o pin en el mapa → `PATCH /me { ubicacion }` |
 | `tramos` | No | "Guarda los tramos que usas para verlos apenas abras la app." | Sugeridos cerca de su ubicación (§9) → `PUT /me/tramos` |
 | `categoria` | No | "Si eres estudiante, adulto mayor o tienes una discapacidad, te mostramos el precio con descuento." | `PATCH /me { categoria }` |
@@ -274,6 +275,7 @@ interface Onboarding {
 - `POST /me/onboarding/omitir` `{ paso }` → `Onboarding` (solo pasos no obligatorios)
 - Si la ubicación llega antes que los tramos, la app ya puede sugerir tramos cercanos en el paso siguiente.
 - Mientras `completo` sea false, la app vuelve al primer paso pendiente al abrir.
+- **Teléfono después:** el primer ingreso usa solo el correo de Google, y el pasajero entra a Inicio sin teléfono. El paso `telefono` se puede omitir como los demás opcionales. Se exige al reportar un pago móvil: sin teléfono, `POST /pagos` responde `422 ONBOARDING_INCOMPLETO` y la app lleva al paso `telefono`.
 
 ---
 
@@ -570,7 +572,7 @@ Las migraciones del v3 son **aditivas**: no borran tablas ni columnas del v2, pa
 - ✅ Los datos de pago móvil van **por unidad** (cada buseta tiene los suyos).
 - ✅ Los precios salen del **tabulador de la gaceta**, por tipo de línea y km, como en el v2. El admin de la línea ajusta los km y puede poner una tarifa manual.
 - ✅ Se entra con Google. El onboarding es guiado, paso a paso, y explica para qué sirve cada dato.
-- ✅ El teléfono es obligatorio (para reconocer los pagos) y por ahora se guarda **sin verificar**.
+- ✅ Se entra solo con el correo de Google. El teléfono **no es obligatorio en el onboarding**: se pide antes del primer pago móvil (para reconocer los pagos) y por ahora se guarda **sin verificar** (cambio 2026-12-07).
 - ✅ Tres caras: pasajero (app), chofer (app) y administrador de línea (panel). La central da de alta líneas y admins y carga la gaceta.
 - ✅ Cada chofer tiene **una unidad fija**, asignada por el admin de la línea. Al empezar el turno elige el tramo y el sentido, puede cambiar de tramo si hay un imprevisto, y termina con "Fuera de servicio".
 - ✅ El admin de la línea da permisos a cada chofer: **"terminé por hoy"** y **editar paradas fijas**. Las **paradas provisionales** las pone cualquier chofer en turno, sin permiso, y se vencen solas.
