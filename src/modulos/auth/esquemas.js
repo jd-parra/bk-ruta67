@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { CATEGORIAS, ROLES } from '../../../shared/codigos.js';
+import { PASOS_ONBOARDING } from '../usuarios/onboarding.js';
 
 // Celulares venezolanos: 0412, 0414, 0416, 0424, 0426…
 const telefono = z
@@ -27,6 +28,37 @@ export const esquemaRegistro = z.object({
   categoria: z
     .enum(Object.values(CATEGORIAS), { error: 'Categoría inválida' })
     .default(CATEGORIAS.GENERAL),
+});
+
+export const esquemaGoogle = z.object({
+  idToken: z
+    .string({ error: 'Falta el token de Google' })
+    .min(1, 'Falta el token de Google')
+    .max(4096, 'El token de Google no es válido'),
+});
+
+const nombre = z
+  .string({ error: 'El nombre es obligatorio' })
+  .trim()
+  .min(2, 'El nombre es muy corto')
+  .max(80, 'El nombre es muy largo');
+
+// PATCH /me (§8.1). El teléfono se guarda sin verificar.
+export const esquemaPerfil = z.object({
+  nombre: nombre.optional(),
+  telefono: telefono.optional(),
+  categoria: z.enum(Object.values(CATEGORIAS), { error: 'Categoría inválida' }).optional(),
+  ubicacion: z
+    .object({
+      lat: z.number({ error: 'Ubicación inválida' }).min(-90).max(90),
+      lng: z.number({ error: 'Ubicación inválida' }).min(-180).max(180),
+    })
+    .nullable()
+    .optional(),
+});
+
+export const esquemaOmitirPaso = z.object({
+  paso: z.enum(PASOS_ONBOARDING, { error: 'Ese paso no existe' }),
 });
 
 export const esquemaLogin = z.object({

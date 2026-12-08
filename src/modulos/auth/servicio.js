@@ -5,6 +5,7 @@ import { config } from '../../config/index.js';
 import { conTransaccion, pool } from '../../bd/pool.js';
 import { ErrorApp } from '../../utils/ErrorApp.js';
 import * as usuarios from '../usuarios/repositorio.js';
+import { verificarIdTokenGoogle } from './google.js';
 
 const COSTO_BCRYPT = 10;
 const VIOLACION_UNIQUE = '23505';
@@ -37,11 +38,58 @@ export async function registrar({ nombre, telefono, clave, categoria }) {
  */
 export async function iniciarSesion({ telefono, clave }) {
   const usuario = await usuarios.buscarPorTelefono(pool, telefono);
-  const claveCorrecta = usuario && (await bcrypt.compare(clave, usuario.clave_hash));
+  // Quien entró con Google puede tener teléfono pero no clave (§7.1).
+  const claveCorrecta = usuario?.clave_hash && (await bcrypt.compare(clave, usuario.clave_hash));
   if (!claveCorrecta) {
     throw new ErrorApp(CODIGOS_ERROR.NO_AUTENTICADO, 'Teléfono o clave incorrectos');
   }
   return { token: firmarToken(usuario), usuario };
+}
+
+/**
+ * POST /auth/google (§7.1): verifica el ID token, busca al usuario por su cuenta de Google o por
+ * correo (y lo enlaza), y si no existe lo crea como pasajero. Devuelve el JWT propio.
+ * @param {{ idToken: string }} datos
+ * @returns {Promise<{ token: string, usuario: object, nuevo: boolean }>}
+ * @throws {ErrorApp} NO_AUTENTICADO si el token no vale, el correo no está verificado o ese
+ *   correo ya está enlazado a otra cuenta de Google
+ */
+export async function entrarConGoogle({ idToken }) {
+  const google = await verificarIdTokenGoogle(idToken, config.google.clienteIdWeb);
+  try {
+    return await buscarOCrearConGoogle(google);
+  } catch (error) {
+    // Dos primeros ingresos simultáneos de la misma cuenta: el segundo ya encuentra al usuario.
+    if (!esViolacionUnique(error)) throw error;
+    return buscarOCrearConGoogle(google);
+  }
+}
+
+function buscarOCrearConGoogle(google) {
+  return conTransaccion(async (cliente) => {
+    const enlazado = await usuarios.buscarPorGoogleSub(cliente, google.sub);
+    if (enlazado) {
+      const usuario = await usuarios.refrescarFoto(cliente, enlazado, google.fotoUrl);
+      return { token: firmarToken(usuario), usuario, nuevo: false };
+    }
+    if (!google.correoVerificado) {
+      throw new ErrorApp(CODIGOS_ERROR.NO_AUTENTICADO, 'Tu correo de Google no está verificado');
+    }
+    const porCorreo = await usuarios.buscarPorCorreoParaEnlazar(cliente, google.correo);
+    if (porCorreo?.google_sub) {
+      throw new ErrorApp(
+        CODIGOS_ERROR.NO_AUTENTICADO,
+        'Ese correo ya está enlazado a otra cuenta de Google',
+      );
+    }
+    const usuario = porCorreo
+      ? await usuarios.enlazarGoogle(cliente, porCorreo.id, google)
+      : await usuarios.crearPasajeroGoogle(cliente, {
+          ...google,
+          nombre: google.nombre ?? google.correo.split('@')[0],
+        });
+    return { token: firmarToken(usuario), usuario, nuevo: !porCorreo };
+  });
 }
 
 /**

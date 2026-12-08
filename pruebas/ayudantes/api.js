@@ -47,6 +47,7 @@ export function como(telefono) {
     get: conToken('get'),
     post: conToken('post'),
     put: conToken('put'),
+    patch: conToken('patch'),
     delete: conToken('delete'),
   };
 }

@@ -9,6 +9,11 @@ export function serializarUnidad(fila) {
   };
 }
 
+/** Fila de unidades/repositorio → `Unidad` del contrato v3 (§5). */
+export function serializarUnidadV3(fila) {
+  return { id: fila.id, codigo: fila.codigo, placa: fila.placa, lineaCodigo: fila.linea_codigo };
+}
+
 /** `Unidad` + datos para el panel de la central (línea y recolector legibles). */
 export function serializarUnidadCentral(fila) {
   return {

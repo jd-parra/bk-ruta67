@@ -24,6 +24,17 @@ export const limitarLogin = rateLimit({
   handler: responderLimite('Demasiados intentos fallidos. Espera 15 minutos e intenta de nuevo'),
 });
 
+/** Entrar con Google: cuenta solo los intentos FALLIDOS, por IP (el límite del login). */
+export const limitarGoogle = rateLimit({
+  windowMs: QUINCE_MINUTOS,
+  limit: config.limites.login,
+  skipSuccessfulRequests: true,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  keyGenerator: (req) => ipKeyGenerator(req.ip),
+  handler: responderLimite('Demasiados intentos fallidos. Espera 15 minutos e intenta de nuevo'),
+});
+
 /** Registro: cuentas nuevas por IP. */
 export const limitarRegistro = rateLimit({
   windowMs: UNA_HORA,

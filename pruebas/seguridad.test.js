@@ -53,6 +53,7 @@ describe('configuración de producción', () => {
     PAGOS_V2: 'true',
     LLAVE_FIRMA_BOLETOS: 'llave',
     CORS_ORIGENES: 'https://panel.pasaje.app, http://192.168.1.50:5173',
+    GOOGLE_CLIENT_ID_WEB: 'web.apps.googleusercontent.com',
   };
 
   test('con todo en regla arranca y parsea la lista de orígenes', () => {
@@ -72,6 +73,7 @@ describe('configuración de producción', () => {
       { LLAVE_FIRMA_BOLETOS: undefined },
       { CORS_ORIGENES: '*' },
       { CORS_ORIGENES: undefined },
+      { GOOGLE_CLIENT_ID_WEB: undefined },
     ];
     for (const cambio of casos) {
       assert.throws(() => leerConfig({ ...base, ...cambio }), /insegura/, JSON.stringify(cambio));

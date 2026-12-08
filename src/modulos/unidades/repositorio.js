@@ -14,6 +14,19 @@ export async function buscarPorRecolector(bd, recolectorId) {
   return rows[0] ?? null;
 }
 
+/**
+ * Unidad fija de un chofer (`unidades.chofer_id`) o de un recolector (`unidades.recolector_id`).
+ * @param {import('pg').Pool | import('pg').PoolClient} bd
+ * @param {string} usuarioId
+ * @param {'chofer' | 'recolector'} rol
+ * @returns {Promise<object | null>}
+ */
+export async function buscarUnidadFija(bd, usuarioId, rol) {
+  const columna = rol === 'chofer' ? 'un.chofer_id' : 'un.recolector_id';
+  const { rows } = await bd.query(`SELECT ${COLUMNAS} ${DESDE} WHERE ${columna} = $1`, [usuarioId]);
+  return rows[0] ?? null;
+}
+
 export async function buscarPorCodigo(bd, codigo) {
   const { rows } = await bd.query(`SELECT ${COLUMNAS} ${DESDE} WHERE un.codigo = $1`, [codigo]);
   return rows[0] ?? null;

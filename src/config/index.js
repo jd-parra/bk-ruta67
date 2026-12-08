@@ -20,6 +20,8 @@ const esquemaEntorno = z.object({
     .default('false')
     .transform((valor) => valor === 'true'),
   LLAVE_FIRMA_BOLETOS: z.string().optional(),
+  // Client ID web de Google: el "aud" de los ID tokens de la app (Android nativo) y del panel (§7.1).
+  GOOGLE_CLIENT_ID_WEB: z.string().optional(),
   // Orígenes permitidos para el navegador (panel web), separados por coma. "*" = cualquiera.
   CORS_ORIGENES: z.string().optional(),
   // Intentos fallidos de login por teléfono e IP cada 15 minutos.
@@ -61,6 +63,7 @@ export function leerConfig(entorno) {
     secretoJwtDeEjemplo: env.JWT_SECRETO === SECRETO_DE_EJEMPLO,
     pagosV2: env.PAGOS_V2,
     llaveFirmaBoletos: env.LLAVE_FIRMA_BOLETOS || null,
+    google: { clienteIdWeb: env.GOOGLE_CLIENT_ID_WEB || null },
     corsOrigenes: leerOrigenes(env.CORS_ORIGENES),
     limites: { login: env.LIMITE_LOGIN, registro: env.LIMITE_REGISTRO },
   });
@@ -70,6 +73,9 @@ function validarProduccion(env) {
   const problemas = [];
   if (env.PAGOS_V2 && !env.LLAVE_FIRMA_BOLETOS) {
     problemas.push('LLAVE_FIRMA_BOLETOS es obligatoria con PAGOS_V2=true');
+  }
+  if (!env.GOOGLE_CLIENT_ID_WEB) {
+    problemas.push('GOOGLE_CLIENT_ID_WEB es obligatoria (se entra con Google)');
   }
   if (
     env.JWT_SECRETO === SECRETO_DE_EJEMPLO ||
