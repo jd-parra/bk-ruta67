@@ -2,7 +2,7 @@
 
 > **Estado: aprobado por el equipo (2026-12-03).** Los cambios se avisan antes de tocar código. Reemplaza por completo a `CONTRATO.md` (v2): los boletos firmados, el saldo y el cobro por NFC/QR **se desactivan y quedan ocultos, sin borrarse** (§3.1). Las tarifas por gaceta se quedan igual.
 > Ciudad piloto: Mérida, Venezuela.
-> **Cambio 2026-12-07:** el **recolector se queda** en el v3: va en su unidad fija (opcional) y confirma o rechaza los pagos móviles junto con el chofer (§1, §8.5, §10).
+> **Cambio 2026-12-07:** el **recolector se queda** en el v3: va en su unidad fija (opcional) y ve el turno de esa unidad; lo que hace con los pagos móviles queda **pendiente** hasta que se defina el pago móvil (§10) (§1, §8.5).
 >
 > **Cambio 2026-12-07:** el teléfono deja de ser obligatorio en el onboarding. Se entra solo con el correo de Google y el teléfono se pide antes del primer pago móvil (§7.2, §16).
 
@@ -18,7 +18,7 @@ Tres usuarios, tres caras:
 |---|---|---|
 | **Pasajero** | App móvil | Ve las rutas de los transportes y sus precios, cuántos autobuses hay en ruta y dónde van en un mapa interactivo. Guarda sus tramos para tenerlos a la mano. Busca qué autobuses lo llevan a una dirección. Paga por pago móvil |
 | **Chofer** (el que maneja) | App móvil, modo chofer | Trabaja en **su unidad fija** (la asigna el admin de la línea). Elige el tramo que hará, lo cambia si hay un imprevisto (un accidente, un cierre), se pone fuera de servicio, pone paradas provisionales y valida los pagos móviles que le llegan. Con permiso: "terminé por hoy" y editar paradas |
-| **Recolector** (el que cobra; opcional) | App móvil, modo recolector | Va en **su unidad fija** (la asigna el admin de la línea). Confirma o rechaza los pagos móviles de esa unidad, igual que el chofer. Ve el turno de su unidad, pero no lo maneja: el tramo, el sentido, el estado, la ubicación y las paradas son del chofer |
+| **Recolector** (el que cobra; opcional) | App móvil, modo recolector | Va en **su unidad fija** (la asigna el admin de la línea). Ve el turno de su unidad, pero no lo maneja: el tramo, el sentido, el estado, la ubicación y las paradas son del chofer. Su papel en los pagos móviles: **pendiente** (§10) |
 | **Administrador de línea** | Panel web | Ajusta sus líneas y tramos (recorrido y paradas), los precios, las unidades y en qué línea está cada una, sus choferes (con sus permisos) y sus recolectores |
 
 Además existe la **central** (los dueños de la plataforma): da de alta las líneas y a sus administradores, y carga el tabulador de la gaceta.
@@ -49,7 +49,7 @@ Además existe la **central** (los dueños de la plataforma): da de alta las lí
 | | Socket.IO, convenciones de la API y formato de errores |
 | | Paleta morada |
 
-Además cambian dos cosas que no son de pagos: aparece el rol `chofer` (el que maneja) al lado del `recolector`, que se queda (ahora valida los pagos móviles de su unidad), y la central deja de verificar la categoría del pasajero.
+Además cambian dos cosas que no son de pagos: aparece el rol `chofer` (el que maneja) al lado del `recolector`, que se queda (con su unidad fija; su papel en los pagos, pendiente), y la central deja de verificar la categoría del pasajero.
 
 La rama `fix/boletos-aumento-pasaje` queda sin efecto.
 
@@ -97,7 +97,7 @@ interface Usuario {
   fotoUrl: string | null;          // de Google
   telefono: string | null;         // 11 dígitos, empieza por 04; sin verificar
   rol: Rol;
-  categoria: Categoria;            // la declara el pasajero; el chofer o el recolector la ve al validar un pago
+  categoria: Categoria;            // la declara el pasajero; el chofer la ve al validar un pago
   ubicacion: { lat: number; lng: number } | null;  // redondeada a 3 decimales (~100 m)
   lineas: number[];                // solo admin_linea: códigos de las líneas que administra
   unidad?: Unidad | null;          // chofer y recolector: su unidad fija, asignada por el admin de la línea
@@ -270,7 +270,7 @@ interface Onboarding {
 
 | Paso | Obligatorio | Para qué se le dice al usuario | Cómo se completa |
 |---|---|---|---|
-| `telefono` | No (**sí antes de pagar**) | "Tu número aparece en el pago móvil: así el chofer o el recolector reconoce que el pago es tuyo." | `PATCH /me { telefono }` (se guarda sin verificar) |
+| `telefono` | No (**sí antes de pagar**) | "Tu número aparece en el pago móvil: así el chofer reconoce que el pago es tuyo." | `PATCH /me { telefono }` (se guarda sin verificar) |
 | `ubicacion` | No | "Para mostrarte primero los tramos que pasan cerca de ti." | Permiso de ubicación o pin en el mapa → `PATCH /me { ubicacion }` |
 | `tramos` | No | "Guarda los tramos que usas para verlos apenas abras la app." | Sugeridos cerca de su ubicación (§9) → `PUT /me/tramos` |
 | `categoria` | No | "Si eres estudiante, adulto mayor o tienes una discapacidad, te mostramos el precio con descuento." | `PATCH /me { categoria }` |
@@ -320,16 +320,16 @@ El chofer **no elige unidad**: trabaja siempre en la que le asignó el admin de 
 - `DELETE /turno?finJornada=true` → `204`: **terminé por hoy**. Igual que el anterior, pero la unidad sale en su tramo como "ya no sale hoy" hasta las 04:00. Sin el permiso `cerrarJornada` → `403 SIN_PERMISO`.
 - `POST /ubicaciones` `{ lat, lng }` → `204` (cada 30 s mientras hay turno; sin turno → `409 SIN_TURNO`)
 
-**Pagos** (el chofer **y** el recolector de la unidad):
+**Pagos:**
 - `GET /turno/pagos?estado=reportado` → `PagoMovil[]`
-- `PUT /pagos/:id` `{ estado: "confirmado" | "rechazado", motivo? }` → `PagoMovil`. Lo resuelve el primero de los dos que lo confirma o rechaza; si el otro ya lo hizo → `409 CONFLICTO`.
+- `PUT /pagos/:id` `{ estado: "confirmado" | "rechazado", motivo? }` → `PagoMovil`
 
 **Recolector** (opcional en cada unidad; un recolector por unidad y una unidad por recolector):
 - Tiene **su unidad fija**, asignada por el admin de la línea, igual que el chofer. Sin unidad → `409 SIN_UNIDAD`.
 - `GET /turno` → `{ turno: Turno | null, unidad: Unidad, permisos: null }`: ve el turno de su unidad (tramo, sentido y estado) para saber dónde va.
-- Valida los pagos con los mismos endpoints de arriba.
+- **Pagos: pendiente.** Si el recolector valida, ve o no participa en los pagos móviles de su unidad se decide con el pago móvil (§10). Mientras tanto, los endpoints de pagos son solo del chofer.
 - **No maneja el turno:** `POST`/`PUT`/`DELETE /turno`, `POST /ubicaciones` y las paradas son solo del chofer → `403 ROL_INVALIDO`. La ubicación la manda el teléfono del chofer.
-- Una unidad sin recolector funciona igual: el chofer valida los pagos.
+- Una unidad sin recolector funciona igual.
 
 **Paradas provisionales** (cualquier chofer en turno, **sin permiso**, en los tramos de la línea de su unidad, para imprevistos como un accidente o un desvío):
 - `POST /lineas/:l/tramos/:t/paradas/provisionales` `{ sentido, nombre, lat, lng, despuesDeParadaId?, motivo, horas }` → `201 Parada`. Si no se manda `despuesDeParadaId`, el backend ubica la parada solo, según dónde cae el punto sobre el trazo de ese sentido (el chofer no tiene que elegirlo). `horas` de 1 a 12; por defecto, hasta el fin del día. Se vence sola.
@@ -359,7 +359,7 @@ Solo sobre las líneas que administra; otra línea → `403 ROL_INVALIDO`.
 - **Unidades:** `GET /admin/unidades` · `POST /admin/unidades` `{ codigo, placa, lineaCodigo }` · `PUT /admin/unidades/:id` `{ placa?, lineaCodigo? }` (solo entre sus líneas) · `DELETE /admin/unidades/:id`
 - **Datos de pago por unidad:** `PUT /admin/unidades/:id/datos-pago` `{ banco, telefono, documento, titular }` → `DatosPago` (§10). `GET /admin/unidades` dice cuáles no tienen datos de pago.
 - **Choferes:** `GET /admin/choferes` · `POST /admin/choferes` `{ nombre, correo, telefono?, unidadCodigo, permisos? }` · `PUT /admin/choferes/:id` `{ nombre?, unidadCodigo?, permisos? }` (cambiar la unidad de un chofer solo lo hace el admin) · `DELETE /admin/choferes/:id`
-- **Recolectores:** `GET /admin/recolectores` · `POST /admin/recolectores` `{ nombre, correo, telefono?, unidadCodigo }` · `PUT /admin/recolectores/:id` `{ nombre?, unidadCodigo? }` · `DELETE /admin/recolectores/:id`. Sin permisos: solo validan pagos. Una unidad con recolector → `409 CONFLICTO`
+- **Recolectores:** `GET /admin/recolectores` · `POST /admin/recolectores` `{ nombre, correo, telefono?, unidadCodigo }` · `PUT /admin/recolectores/:id` `{ nombre?, unidadCodigo? }` · `DELETE /admin/recolectores/:id`. Sin permisos. Una unidad que ya tiene recolector → `409 CONFLICTO`
 - **Paradas provisionales:** también puede crearlas y quitarlas (los mismos endpoints de §8.5).
 - **Resumen:** `GET /admin/resumen?desde=` → unidades en ruta, pagos confirmados y montos por tramo y por unidad.
 
@@ -423,7 +423,7 @@ Cada **unidad (buseta)** tiene sus propios datos de pago móvil, que carga el ad
 1. El pasajero toca la unidad en la que va (desde el tramo o desde el mapa). `GET /unidades/:codigo/pago` le muestra el **monto según su categoría** (calculado con §6) y los **datos de pago móvil de esa buseta**, con un botón para copiarlos.
 2. Paga desde la app de su banco y vuelve a reportar: `POST /pagos` `{ unidadCodigo, tramoCodigo, monto, referencia, bancoOrigen }`. El teléfono de origen es el de su perfil.
    **El backend recalcula el monto** con el tramo y la categoría del pasajero (§6). Si el `monto` que manda la app no coincide (por ejemplo, el precio cambió entre que lo vio y lo reportó) → `422 MONTO_INVALIDO`, con el monto correcto en `detalle: { monto }`. Así nadie puede reportar menos de lo que corresponde.
-3. El chofer de esa unidad, y su recolector si tiene, reciben el aviso (`pago:reportado`) en su pantalla de pagos: nombre, categoría, monto, referencia y teléfono. Cualquiera de los dos lo compara con la notificación de su banco y **confirma o rechaza**; el primero que lo hace lo resuelve.
+3. El chofer de esa unidad recibe el aviso (`pago:reportado`) en su pantalla de pagos: nombre, categoría, monto, referencia y teléfono. Lo compara con la notificación de su banco y **confirma o rechaza**.
 4. El pasajero recibe `pago:confirmado` o `pago:rechazado`.
 
 ```ts
@@ -445,18 +445,18 @@ interface PagoMovil {
   bancoOrigen: string;
   estado: "reportado" | "confirmado" | "rechazado";
   motivoRechazo: string | null;
-  resueltoPor: { nombre: string; rol: "chofer" | "recolector" } | null;
   creadoEn: string;
   resueltoEn: string | null;
 }
 ```
 
-**Aviso al chofer y al recolector con la app en segundo plano:** como mínimo, la pantalla Pagos se carga con `GET /turno/pagos` cada vez que se abre, así que ningún pago se pierde aunque el socket no esté conectado. Si además hace falta una notificación push se decide con Juan (abajo). Recomendación para la app: incluir `expo-notifications` en el dev build que ya se está preparando, para no tener que hacer otro build después.
+**Aviso al chofer con la app en segundo plano:** como mínimo, la pantalla Pagos se carga con `GET /turno/pagos` cada vez que se abre, así que ningún pago se pierde aunque el socket no esté conectado. Si además hace falta una notificación push se decide con Juan (abajo). Recomendación para la app: incluir `expo-notifications` en el dev build que ya se está preparando, para no tener que hacer otro build después.
 
 **Pendiente con Juan:**
 - Una misma referencia y banco no se pueden reportar dos veces (`409 CONFLICTO`). ¿Basta con eso?
 - ¿Qué pasa con un pago que nadie confirma? Propuesta: queda "reportado" y el admin de la línea lo ve en su resumen.
 - ¿El aviso al chofer va solo por socket y por la pantalla Pagos, o también por **notificación push**? Si es push, hace falta un proyecto de **Firebase** (su archivo de configuración va dentro del APK) y el backend envía las notificaciones. Configurarlo ahora evita otro dev build después.
+- **El recolector y los pagos:** si confirma o rechaza los pagos de su unidad (junto con el chofer o en su lugar), si solo los ve, o si no participa. Si valida junto con el chofer, falta definir qué pasa cuando los dos ven el mismo pago.
 - Más adelante: verificación automática contra el banco.
 
 ---
@@ -474,8 +474,7 @@ El pasajero se suscribe a los tramos que está mirando con `tramo:escuchar { tra
 | `tramo:actualizado` | `Tramo` (recorrido, paradas, provisionales que se crean o vencen, o precio) | `tramo:<l>-<t>` |
 | `tarifa:aviso` | `{ mensaje, vigenteDesde }` (se cargó un tabulador nuevo) | Todos los pasajeros |
 | `turno:cerrado` | `{ motivo: "sin_senal" \| "unidad_reasignada" \| "eliminado" }` (el backend cerró el turno, §5.1) | `usuario:<chofer>` |
-| `pago:reportado` | `PagoMovil` | `usuario:<chofer de esa unidad>` y `usuario:<recolector de esa unidad>` |
-| `pago:resuelto` | `PagoMovil` (el otro ya lo confirmó o rechazó, para quitarlo de su lista) | `usuario:<chofer>` y `usuario:<recolector>` de esa unidad |
+| `pago:reportado` | `PagoMovil` | `usuario:<chofer de esa unidad>` (el recolector: pendiente, §10) |
 | `unidad:estado` (a su recolector) | `UnidadEnVivo` de su unidad, para que vea el turno | `usuario:<recolector de esa unidad>` |
 | `pago:confirmado` / `pago:rechazado` | `PagoMovil` | `usuario:<pasajero>` |
 
@@ -491,9 +490,9 @@ El pasajero se suscribe a los tramos que está mirando con `tramo:escuchar { tra
 | 403 | `SIN_PERMISO` | El chofer no tiene el permiso que pide la acción (`cerrarJornada`, `editarParadas`) |
 | 403 | `SIN_ACCESO` | Entró con Google una cuenta que no está dada de alta para el panel |
 | 404 | `NO_ENCONTRADO` | Ruta o recurso que no existe |
-| 409 | `CONFLICTO` | Dato repetido (teléfono, placa, referencia de pago, unidad que ya tiene recolector) o pago que ya resolvió el otro |
+| 409 | `CONFLICTO` | Dato repetido (teléfono, placa, referencia de pago, unidad que ya tiene recolector) |
 | 409 | `SIN_UNIDAD` | El chofer o el recolector todavía no tiene una unidad asignada |
-| 409 | `SIN_TURNO` | El chofer manda ubicación o pone paradas sin turno, o el chofer o el recolector valida pagos sin turno en su unidad |
+| 409 | `SIN_TURNO` | El chofer manda ubicación, valida pagos o pone paradas sin turno |
 | 422 | `ONBOARDING_INCOMPLETO` | Intenta pagar sin teléfono |
 | 422 | `SIN_DATOS_PAGO` | La unidad todavía no tiene datos de pago móvil cargados |
 | 422 | `MONTO_INVALIDO` | El monto reportado no coincide con el que calcula el backend (`detalle.monto` trae el correcto) |
@@ -528,7 +527,7 @@ El pasajero se suscribe a los tramos que está mirando con `tramo:escuchar { tra
 
 ### App: recolector
 1. **Mi unidad:** su unidad y el turno actual (tramo, sentido, en parada o en ruta), solo para ver. Si no hay turno, "La unidad no ha salido".
-2. **Pagos:** lista de pagos reportados, con confirmar o rechazar.
+2. **Pagos:** pendiente (§10).
 
 ### Panel web: administrador de línea
 1. **Líneas y tramos:** tipo de línea, km de cada tramo, y dibujar el recorrido y las paradas en el mapa, ida y vuelta.
@@ -560,7 +559,7 @@ Las migraciones del v3 son **aditivas**: no borran tablas ni columnas del v2, pa
 - **`turnos`** `(id, unidad_id, chofer_id, tramo_id, sentido, estado, salida_estimada_en, iniciado_en, ultima_actividad_en, terminado_en, motivo_fin)`, con un índice único parcial que impide dos turnos abiertos en la misma unidad.
 - **`tramos_guardados`** `(usuario_id, tramo_id, orden)`.
 - **`datos_pago_unidad`** `(unidad_id PK, banco, telefono, documento, titular, actualizado_por, actualizado_en)`.
-- **`pagos_movil`**, con `UNIQUE (banco_origen, referencia)` y `resuelto_por` (el chofer o el recolector que lo confirmó o rechazó).
+- **`pagos_movil`**, con `UNIQUE (banco_origen, referencia)`.
 - **`cache_geocodificacion`** `(consulta, resultados, creado_en)`.
 
 ---
@@ -587,7 +586,7 @@ Las migraciones del v3 son **aditivas**: no borran tablas ni columnas del v2, pa
 
 ## 16. Decisiones
 
-- ✅ El pago del v3 es pago móvil directo al autobús, y lo valida el chofer o el recolector de la unidad.
+- ✅ El pago del v3 es pago móvil directo al autobús, y el chofer lo valida.
 - ✅ Los pagos del v2 (boletos, saldo, recargas, NFC/HCE/QR, sincronización de cobros) **no se borran: se desactivan y quedan ocultos** en el backend y en la app (§3.1), para poder reactivarlos.
 - ✅ Los datos de pago móvil van **por unidad** (cada buseta tiene los suyos).
 - ✅ Los precios salen del **tabulador de la gaceta**, por tipo de línea y km, como en el v2. El admin de la línea ajusta los km y puede poner una tarifa manual.
@@ -603,7 +602,8 @@ Las migraciones del v3 son **aditivas**: no borran tablas ni columnas del v2, pa
 - ⏳ Teselas para producción. Se sigue con el mapa de OpenStreetMap; lo que cambia es **desde dónde se sirve**, porque los servidores de la fundación (`tile.openstreetmap.org`) no admiten una app con tráfico real. **Recomendación:** para el piloto, servir nosotros el mapa de Mérida (por ejemplo, un archivo de Protomaps en nuestro servidor o un CDN: gratis y sin límites de terceros), o el plan gratuito de MapTiler si no se quiere mantener nada. Con Leaflet es cambiar una línea (la URL de las teselas). Decisión del equipo antes del piloto; no afecta al backend.
 - ⏳ Acceso de respaldo con teléfono y clave para choferes (§7.1).
 - ⏳ Detalles del pago móvil con Juan (§10).
-- ✅ El **recolector se queda en el v3** (2026-12-07): es opcional en cada unidad, tiene unidad fija asignada por el admin (`unidades.recolector_id`) y confirma o rechaza los pagos móviles igual que el chofer. El turno (tramo, sentido, estado, ubicación y paradas) lo maneja solo el chofer. Los recolectores de hoy siguen siendo recolectores; solo se apagan sus rutas del v2 (§1, §3.1, §8.5, §14).
+- ✅ El **recolector se queda en el v3** (2026-12-07): es opcional en cada unidad, tiene unidad fija asignada por el admin (`unidades.recolector_id`) y ve el turno de su unidad. El turno (tramo, sentido, estado, ubicación y paradas) lo maneja solo el chofer. Los recolectores de hoy siguen siendo recolectores; solo se apagan sus rutas del v2 (§1, §3.1, §8.5, §14).
+- ⏳ Qué hace el recolector con los pagos móviles: se define con el pago móvil (§10).
 - ✅ Cierre por inactividad medido con `turnos.ultima_actividad_en` (inicio, cambios y ubicaciones) (§5.1) (2026-12-07).
 - ✅ El cambio de tipo de línea queda en `lineas_historial`, igual que el de km en `tramos_historial` (§14) (2026-12-07).
 - ✅ "Ajustar el tramo" = el chofer cambia el tramo que hace ante un imprevisto (accidente, cierre).
