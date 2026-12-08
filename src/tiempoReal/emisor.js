@@ -1,6 +1,7 @@
 // Los servicios emiten por aquí sin conocer Socket.IO. servidor.js conecta el emisor real;
 // en las pruebas se reemplaza por un espía.
-import { SALAS } from './eventos.js';
+import { config } from '../config/index.js';
+import { EVENTOS, SALAS } from './eventos.js';
 
 let emitirReal = () => {};
 
@@ -19,6 +20,12 @@ export function configurarEmisor(fn) {
  * @param {unknown} datos
  */
 export function emitir(sala, evento, datos) {
+  if (
+    !config.pagosV2 &&
+    (evento === EVENTOS.COBRO_CONFIRMADO || evento === EVENTOS.PAQUETE_ACTUALIZADO)
+  ) {
+    return;
+  }
   try {
     emitirReal(sala, evento, datos);
   } catch {

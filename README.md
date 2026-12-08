@@ -18,7 +18,11 @@ npm run bd:respaldo     # respaldo de la BD de .env en respaldos/ (hazlo antes d
 
 Para usar Supabase, pon en `.env` la URL del **Transaction pooler** (puerto 6543) en `DATABASE_URL` y `PGSSL=true`.
 
-## `shared/` para la app (Andy)
+En la transición al [Contrato v3](CONTRATO_V3.md), los pagos legados se arrancan apagados.
+Pon `PAGOS_V2=true` en `.env` antes de arrancar el backend si vas a ejecutar el demo de boletos.
+`npm test` y `npm run mocks` los habilitan para sus procesos de pruebas.
+
+## `shared/` para la app
 
 Copia la carpeta `shared/` tal cual a la app. Solo depende de `tweetnacl` y no usa APIs de Node.
 

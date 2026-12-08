@@ -15,6 +15,10 @@ const esquemaEntorno = z.object({
     .transform((valor) => valor === 'true'),
   JWT_SECRETO: z.string().min(16),
   JWT_EXPIRA: z.string().default('7d'),
+  PAGOS_V2: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((valor) => valor === 'true'),
   LLAVE_FIRMA_BOLETOS: z.string().optional(),
   // Orígenes permitidos para el navegador (panel web), separados por coma. "*" = cualquiera.
   CORS_ORIGENES: z.string().optional(),
@@ -55,6 +59,7 @@ export function leerConfig(entorno) {
     },
     jwt: { secreto: env.JWT_SECRETO, expira: env.JWT_EXPIRA },
     secretoJwtDeEjemplo: env.JWT_SECRETO === SECRETO_DE_EJEMPLO,
+    pagosV2: env.PAGOS_V2,
     llaveFirmaBoletos: env.LLAVE_FIRMA_BOLETOS || null,
     corsOrigenes: leerOrigenes(env.CORS_ORIGENES),
     limites: { login: env.LIMITE_LOGIN, registro: env.LIMITE_REGISTRO },
@@ -63,7 +68,9 @@ export function leerConfig(entorno) {
 
 function validarProduccion(env) {
   const problemas = [];
-  if (!env.LLAVE_FIRMA_BOLETOS) problemas.push('LLAVE_FIRMA_BOLETOS es obligatoria');
+  if (env.PAGOS_V2 && !env.LLAVE_FIRMA_BOLETOS) {
+    problemas.push('LLAVE_FIRMA_BOLETOS es obligatoria con PAGOS_V2=true');
+  }
   if (
     env.JWT_SECRETO === SECRETO_DE_EJEMPLO ||
     env.JWT_SECRETO.length < LARGO_MINIMO_SECRETO_PRODUCCION

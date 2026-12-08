@@ -49,11 +49,10 @@ export function crearApp() {
     rutasSalud,
     rutasAuth,
     rutasPublico,
-    rutasBilletera,
-    rutasBoletos,
     rutasLineas,
-    rutasRecolector,
-    rutasSincronizacionPasajero,
+    ...(config.pagosV2
+      ? [rutasBilletera, rutasBoletos, rutasRecolector, rutasSincronizacionPasajero]
+      : []),
     rutasUbicaciones,
     rutasCentral,
   ]) {

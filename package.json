@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "nodemon",
     "start": "node src/servidor.js",
-    "test": "NODE_ENV=test node --env-file=.env --test --test-concurrency=1 pruebas/*.test.js shared/pruebas/*.test.js",
+    "test": "node --env-file=.env --import ./scripts/entornoPruebasV2.js --test --test-concurrency=1 pruebas/*.test.js shared/pruebas/*.test.js",
     "lint": "eslint .",
     "formato": "prettier --write .",
     "bd:levantar": "docker compose up -d bd",
@@ -20,7 +20,7 @@
     "boleto-prueba": "node --env-file=.env scripts/boletoPrueba.js",
     "bd:reiniciar": "npm run bd:migrar && npm run bd:semilla",
     "demo": "node --env-file=.env scripts/demo.js",
-    "mocks": "NODE_ENV=test node --env-file=.env scripts/generarMocks.js",
+    "mocks": "node --env-file=.env --import ./scripts/entornoPruebasV2.js scripts/generarMocks.js",
     "bd:respaldo": "node --env-file=.env scripts/respaldo.js",
     "bd:restaurar": "node --env-file=.env scripts/respaldo.js --restaurar",
     "start:servidor": "node src/bd/migrar.js up && node src/servidor.js",

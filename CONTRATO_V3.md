@@ -56,8 +56,9 @@ La rama `fix/boletos-aumento-pasaje` queda sin efecto.
 
 **Backend:**
 - Variable **`PAGOS_V2`** en `src/config/index.js`, por defecto `false`. Apagada:
-  - las rutas del v2 no se montan (`/billetera`, `/recargas`, `/movimientos`, `/boletos*`, `/sync/cobros`, `/sync/recibos`, `/recolector/paquete`, `/recolector/cobros`, `/me/frecuentes`): responden `404 NO_ENCONTRADO`;
+  - las rutas del v2 no se montan (`/billetera`, `/recargas`, `/movimientos`, `/boletos*`, `/sync/cobros`, `/sync/recibos`, `/recolector/paquete`, `/recolector/cobros`, `/me/frecuentes`, y en la central `/central/conflictos`, `/central/usuarios/:id/bloqueo`, `/central/categorias/pendientes` y `/central/usuarios/:id/categoria`): responden `404 NO_ENCONTRADO`;
   - el job de vencer boletos no corre y no se emiten `cobro:confirmado` ni `paquete:actualizado`.
+- **El recolector no se borra:** el rol `recolector`, sus rutas (`/recolector/*`), sus pruebas y la columna `unidades.recolector_id` se quedan. Solo se apaga con los pagos del v2. Los usuarios que hoy son recolectores pasan a ser choferes (§14); con `PAGOS_V2` encendido, las rutas del recolector aceptan también al chofer de la unidad (`unidades.chofer_id`).
 - **No se borra nada:** los módulos del v2, `shared/boleto.js`, `shared/protocolo.js`, `tarifaMaximaRed`, las llaves de desarrollo y las pruebas se quedan. Los mocks del v2 pasan a `mocks/v2/`.
 - **Base de datos:** las tablas del v2 se quedan. Las migraciones del v3 son **aditivas**: no borran tablas ni columnas que use el v2 (§14).
 - **Pruebas:** las del v2 siguen corriendo, con `PAGOS_V2` encendido. Si un cambio del v3 las rompe (por ejemplo, `recolector` → `chofer`), se adapta el código del v2; no se borra.
@@ -195,7 +196,7 @@ interface TramoGuardado {
 
 - Las que tienen un chofer en turno haciendo ese tramo, en cualquier sentido.
 - Las que **terminaron por hoy** en ese tramo: salen al final, como "ya no sale hoy", hasta las 04:00 del día siguiente.
-- Una unidad que lleva más de 5 min sin ubicación sale con `ubicacion: null` ("sin señal"). A los 20 min sin ubicación ni cambio de estado, el backend cierra el turno (`fuera_de_servicio`) y deja de salir.
+- Una unidad que lleva más de 5 min sin ubicación sale con `ubicacion: null` ("sin señal"). A los 20 min sin ubicación ni cambio de estado, el backend cierra el turno (`fuera_de_servicio`) y deja de salir. Se mide con `turnos.ultima_actividad_en`, que se actualiza al iniciar el turno, en cada cambio (`PUT /turno`: estado, tramo o sentido) y en cada ubicación; así cuenta también un turno que todavía no mandó ninguna ubicación.
 - **El backend también cierra el turno** si el admin le cambia la unidad a un chofer que está trabajando, o si borra al chofer o la unidad. En todos los casos le avisa al chofer con `turno:cerrado` (§11), y la app apaga el envío de ubicación. Si la app no recibió el aviso (por ejemplo, estaba cerrada), `POST /ubicaciones` responde `409 SIN_TURNO` con el motivo: `mensaje` legible ("Tu turno se cerró: 20 min sin señal", "Te asignaron otra unidad") y `detalle: { motivo }` con los mismos valores del evento.
 
 ### 5.2 Ida y vuelta
@@ -529,15 +530,16 @@ Las migraciones del v3 son **aditivas**: no borran tablas ni columnas del v2, pa
 
 - **Se quedan sin uso** (pagos del v2 apagados): `boletos`, `cobros`, `conflictos`, `movimientos`, `billeteras`, `recargas`, `avisos`.
 - **Se quedan igual:** `tabuladores`, `feriados`, `ubicaciones_unidad` (solo la última).
-- **`usuarios`:** `google_sub UNIQUE NULL`, `correo UNIQUE NULL`, `foto_url`, `telefono UNIQUE NULL` (deja de ser obligatorio), `clave_hash NULL`, `rol`: se agregan `chofer` y `admin_linea`, y los `recolector` que existen pasan a `chofer`, `categoria`, `ubicacion_lat`/`ubicacion_lng`, `permisos JSONB DEFAULT '{}'`, `onboarding_omitidos TEXT[]`. `categoria_verificada` y `bloqueado` se quedan (los usa el v2).
+- **`usuarios`:** `google_sub UNIQUE NULL`, `correo UNIQUE NULL`, `foto_url`, `telefono UNIQUE NULL` (deja de ser obligatorio), `clave_hash NULL`, `rol`: se agregan `chofer` y `admin_linea`, y los `recolector` que existen pasan a `chofer` (el valor `recolector` sigue siendo válido: no se borra, §3.1), `categoria`, `ubicacion_lat`/`ubicacion_lng`, `permisos JSONB DEFAULT '{}'`, `onboarding_omitidos TEXT[]`. `categoria_verificada` y `bloqueado` se quedan (los usa el v2).
 - **`usuarios_lineas`** `(usuario_id, linea_id)`: qué líneas administra cada admin de línea.
 - **`unidades.chofer_id`** `UUID UNIQUE NULL`: el chofer fijo de cada unidad (un chofer, una unidad).
 - **`lineas`:** + `color`.
 - **`tramos`:** se quedan `km` y `tarifa_manual`; + `color`, `vuelta_igual_ida`, `ida_desde`, `ida_hasta`, `trazo_vuelta`, `archivado_en`; el `trazo` actual se queda como el de ida.
 - **`paradas`** `(id, tramo_id, sentido, orden NUMERIC, nombre, lat, lng, tipo, motivo, hasta, suspendida_motivo, suspendida_hasta, creada_por, creado_en)`, migrando el JSON de `tramos.paradas`.
 - **`tramos_historial`** `(tramo_id, km, tarifa_manual, cambiado_por, cambiado_en)`.
-- **`unidades`:** `recolector_id` se queda, sin uso; + `fin_jornada_hasta`, `ultimo_tramo_id`.
-- **`turnos`** `(id, unidad_id, chofer_id, tramo_id, sentido, estado, salida_estimada_en, iniciado_en, terminado_en, motivo_fin)`, con un índice único parcial que impide dos turnos abiertos en la misma unidad.
+- **`lineas_historial`** `(linea_id, tipo, cambiado_por, cambiado_en)`: el cambio de tipo de línea también cambia el precio, y queda registrado igual que el de km.
+- **`unidades`:** `recolector_id` se queda (lo usa el v2); al migrar, `chofer_id` se llena con el `recolector_id` de cada unidad, y desde ahí el que vale en el v3 es `chofer_id`. + `fin_jornada_hasta`, `ultimo_tramo_id`.
+- **`turnos`** `(id, unidad_id, chofer_id, tramo_id, sentido, estado, salida_estimada_en, iniciado_en, ultima_actividad_en, terminado_en, motivo_fin)`, con un índice único parcial que impide dos turnos abiertos en la misma unidad.
 - **`tramos_guardados`** `(usuario_id, tramo_id, orden)`.
 - **`datos_pago_unidad`** `(unidad_id PK, banco, telefono, documento, titular, actualizado_por, actualizado_en)`.
 - **`pagos_movil`**, con `UNIQUE (banco_origen, referencia)`.
@@ -583,5 +585,8 @@ Las migraciones del v3 son **aditivas**: no borran tablas ni columnas del v2, pa
 - ⏳ Teselas para producción. Se sigue con el mapa de OpenStreetMap; lo que cambia es **desde dónde se sirve**, porque los servidores de la fundación (`tile.openstreetmap.org`) no admiten una app con tráfico real. **Recomendación:** para el piloto, servir nosotros el mapa de Mérida (por ejemplo, un archivo de Protomaps en nuestro servidor o un CDN: gratis y sin límites de terceros), o el plan gratuito de MapTiler si no se quiere mantener nada. Con Leaflet es cambiar una línea (la URL de las teselas). Decisión del equipo antes del piloto; no afecta al backend.
 - ⏳ Acceso de respaldo con teléfono y clave para choferes (§7.1).
 - ⏳ Detalles del pago móvil con Juan (§10).
+- ✅ El **recolector no se borra**: queda apagado con los pagos del v2. Sus usuarios pasan a chofer y su unidad pasa a `chofer_id`; si se reactivan los pagos del v2, las rutas del recolector aceptan al chofer (§3.1, §14) (2026-12-07).
+- ✅ Cierre por inactividad medido con `turnos.ultima_actividad_en` (inicio, cambios y ubicaciones) (§5.1) (2026-12-07).
+- ✅ El cambio de tipo de línea queda en `lineas_historial`, igual que el de km en `tramos_historial` (§14) (2026-12-07).
 - ✅ "Ajustar el tramo" = el chofer cambia el tramo que hace ante un imprevisto (accidente, cierre).
 - ⏳ "Magic" en el onboarding: se interpretó como un asistente paso a paso. Se confirma en el desarrollo.

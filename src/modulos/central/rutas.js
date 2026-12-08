@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { ROLES } from '../../../shared/codigos.js';
+import { config } from '../../config/index.js';
 import { autenticar, exigirRol } from '../../middlewares/autenticar.js';
 import { validar } from '../../middlewares/validar.js';
 import * as esquemas from './esquemas.js';
@@ -43,33 +44,36 @@ rutasCentral.put(
   },
 );
 
-// Categorías y bloqueos
-rutasCentral.get('/central/categorias/pendientes', async (_req, res) => {
-  res.json(await usuarios.listarCategoriasPendientes());
-});
-rutasCentral.put(
-  '/central/usuarios/:id/categoria',
-  id,
-  validar(esquemas.esquemaCategoria),
-  async (req, res) => {
-    res.json(await usuarios.resolverCategoria(idDe(req), req.body.verificada));
-  },
-);
-rutasCentral.get(
-  '/central/conflictos',
-  validar(esquemas.esquemaConflictos, 'query'),
-  async (req, res) => {
-    res.json(await usuarios.listarConflictos(req.validado.query.todos === 'true'));
-  },
-);
-rutasCentral.put(
-  '/central/usuarios/:id/bloqueo',
-  id,
-  validar(esquemas.esquemaBloqueo),
-  async (req, res) => {
-    res.json(await usuarios.cambiarBloqueo(idDe(req), req.body.bloqueado));
-  },
-);
+// Categorías, conflictos y bloqueos: son de los pagos del v2 (Contrato v3 §3.1). Con
+// PAGOS_V2 apagado no se montan; el código se queda para poder reactivarlos.
+if (config.pagosV2) {
+  rutasCentral.get('/central/categorias/pendientes', async (_req, res) => {
+    res.json(await usuarios.listarCategoriasPendientes());
+  });
+  rutasCentral.put(
+    '/central/usuarios/:id/categoria',
+    id,
+    validar(esquemas.esquemaCategoria),
+    async (req, res) => {
+      res.json(await usuarios.resolverCategoria(idDe(req), req.body.verificada));
+    },
+  );
+  rutasCentral.get(
+    '/central/conflictos',
+    validar(esquemas.esquemaConflictos, 'query'),
+    async (req, res) => {
+      res.json(await usuarios.listarConflictos(req.validado.query.todos === 'true'));
+    },
+  );
+  rutasCentral.put(
+    '/central/usuarios/:id/bloqueo',
+    id,
+    validar(esquemas.esquemaBloqueo),
+    async (req, res) => {
+      res.json(await usuarios.cambiarBloqueo(idDe(req), req.body.bloqueado));
+    },
+  );
+}
 
 // Unidades y recolectores
 rutasCentral.get('/central/unidades', async (_req, res) => {

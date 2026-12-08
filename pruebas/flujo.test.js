@@ -155,6 +155,15 @@ describe('boletos', () => {
 
 describe('paquete del recolector', () => {
   test('Luis recibe unidad 101, línea 1, tabulador, llave y revocados', async () => {
+    // Un feriado a 30 días: siempre cae dentro de la ventana del paquete (desde hace 7 días),
+    // sea cual sea la fecha en que corra la prueba, y no cambia el precio de hoy.
+    const feriado = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    await pool.query(
+      `INSERT INTO pasaje.feriados (fecha, nombre) VALUES ($1, 'Feriado de prueba')
+       ON CONFLICT (fecha) DO NOTHING`,
+      [feriado],
+    );
+    invalidarCaches();
     const res = await como(TEL.LUIS).get('/recolector/paquete');
     assert.equal(res.status, 200);
     assert.equal(res.body.llavePublica, devKeys.publica);
@@ -163,7 +172,7 @@ describe('paquete del recolector', () => {
     assert.equal(res.body.linea.tramos.length, 2);
     assert.equal(res.body.tabulador.urbanoMinimo, 20000);
     assert.equal(res.body.tabuladorProximo, null);
-    assert.ok(res.body.feriados.includes('2026-10-12'));
+    assert.ok(res.body.feriados.includes(feriado));
     assert.deepEqual(res.body.revocados, []);
     assert.deepEqual(Object.keys(res.body).sort(), [
       'feriados',
@@ -349,10 +358,14 @@ describe('sincronizar cobros', () => {
     assert.equal(antes.status, 200);
     assert.equal(antes.body.cantidad, 0);
 
-    const conHoy = await como(TEL.LUIS).get(`/recolector/cobros?desde=${ayer}&hasta=${new Date(ahora + 60_000).toISOString()}`);
+    const conHoy = await como(TEL.LUIS).get(
+      `/recolector/cobros?desde=${ayer}&hasta=${new Date(ahora + 60_000).toISOString()}`,
+    );
     assert.equal(conHoy.body.cantidad, 1);
 
-    const alReves = await como(TEL.LUIS).get(`/recolector/cobros?desde=${haceUnaHora}&hasta=${ayer}`);
+    const alReves = await como(TEL.LUIS).get(
+      `/recolector/cobros?desde=${haceUnaHora}&hasta=${ayer}`,
+    );
     assert.equal(alReves.status, 400);
   });
 

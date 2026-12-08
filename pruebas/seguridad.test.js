@@ -50,6 +50,7 @@ describe('configuración de producción', () => {
     NODE_ENV: 'production',
     DATABASE_URL: 'postgres://x',
     JWT_SECRETO: 'a'.repeat(40),
+    PAGOS_V2: 'true',
     LLAVE_FIRMA_BOLETOS: 'llave',
     CORS_ORIGENES: 'https://panel.pasaje.app, http://192.168.1.50:5173',
   };
@@ -57,6 +58,11 @@ describe('configuración de producción', () => {
   test('con todo en regla arranca y parsea la lista de orígenes', () => {
     const conf = leerConfig(base);
     assert.deepEqual(conf.corsOrigenes, ['https://panel.pasaje.app', 'http://192.168.1.50:5173']);
+  });
+
+  test('los pagos v2 quedan apagados por defecto y no requieren llave', () => {
+    const conf = leerConfig({ ...base, PAGOS_V2: undefined, LLAVE_FIRMA_BOLETOS: undefined });
+    assert.equal(conf.pagosV2, false);
   });
 
   test('se niega a arrancar con secretos de ejemplo, sin llave o con CORS abierto', () => {

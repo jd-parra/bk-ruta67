@@ -8,7 +8,7 @@ import { logger } from './utils/logger.js';
 
 const servidor = http.createServer(crearApp());
 const io = iniciarTiempoReal(servidor);
-const tareaVencimientos = programarVencimientos();
+const tareaVencimientos = config.pagosV2 ? programarVencimientos() : null;
 
 servidor.on('error', (error) => {
   if (error.code === 'EADDRINUSE') {
@@ -32,7 +32,7 @@ async function apagar(senal) {
   logger.info(`${senal} recibido, cerrando`);
   // Cierra también las conexiones keep-alive: así el puerto se libera al instante
   // y nodemon puede levantar el proceso nuevo sin chocar.
-  tareaVencimientos.stop();
+  tareaVencimientos?.stop();
   io.close();
   servidor.close();
   servidor.closeAllConnections();
