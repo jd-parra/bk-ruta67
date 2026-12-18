@@ -70,6 +70,13 @@ async function authGoogle() {
     cuerpo: { idToken: 'token-de-google-vencido-o-falso' },
     variante: '401_NO_AUTENTICADO',
   });
+  await llamar('post', '/auth/google', {
+    cuerpo: {
+      idToken: idTokenDe({ sub: '109876543210987654321', email: 'sofia.nueva@gmail.com' }),
+      panel: true,
+    },
+    variante: '403_SIN_ACCESO',
+  });
 }
 
 async function perfil() {
@@ -99,6 +106,16 @@ async function onboarding() {
   await llamar('get', '/me/onboarding', { quien: 'sofia' });
   await llamar('get', '/me/onboarding', { quien: 'carlos', variante: '403_ROL_INVALIDO' });
   await llamar('post', '/me/onboarding/omitir', { quien: 'sofia', cuerpo: { paso: 'tramos' } });
+  await llamar('post', '/me/onboarding/omitir', {
+    quien: 'sofia',
+    cuerpo: { paso: 'categoria' },
+    variante: 'categoria',
+  });
+  await llamar('patch', '/me', {
+    quien: 'sofia',
+    cuerpo: { categoria: 'general' },
+    variante: 'general_confirmada',
+  });
   await llamar('post', '/me/onboarding/omitir', {
     quien: 'sofia',
     cuerpo: { paso: 'cedula' },

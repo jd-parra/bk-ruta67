@@ -201,11 +201,11 @@ describe('restricciones del esquema v3', () => {
 });
 
 describe('migración de los datos del v2', () => {
-  // Baja la migración del v3 con la BD vacía, carga un tramo como lo dejaba el v2 (paradas en
-  // JSON) y la vuelve a subir.
+  // Baja las migraciones del v3 con la BD vacía, carga un tramo como lo dejaba el v2 (paradas en
+  // JSON) y las vuelve a subir.
   before(async () => {
     await pool.query('TRUNCATE pasaje.usuarios, pasaje.lineas, pasaje.tabuladores CASCADE');
-    await migrar({ direccion: 'down', cantidad: 1, silencioso: true });
+    await migrar({ direccion: 'down', cantidad: 2, silencioso: true });
     const { rows } = await pool.query(
       `INSERT INTO pasaje.lineas (codigo, nombre, tipo) VALUES (9, 'Vieja', 'urbana') RETURNING id`,
     );

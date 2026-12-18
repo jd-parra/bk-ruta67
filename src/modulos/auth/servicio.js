@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { CODIGOS_ERROR } from '../../../shared/codigos.js';
+import { CODIGOS_ERROR, ROLES } from '../../../shared/codigos.js';
 import { config } from '../../config/index.js';
 import { conTransaccion, pool } from '../../bd/pool.js';
 import { ErrorApp } from '../../utils/ErrorApp.js';
@@ -9,6 +9,7 @@ import { verificarIdTokenGoogle } from './google.js';
 
 const COSTO_BCRYPT = 10;
 const VIOLACION_UNIQUE = '23505';
+const ROLES_PANEL = new Set([ROLES.ADMIN_LINEA, ROLES.CENTRAL]);
 
 /**
  * Registra un pasajero. Si la categoría no es "general" queda pendiente de verificación.
@@ -48,27 +49,34 @@ export async function iniciarSesion({ telefono, clave }) {
 
 /**
  * POST /auth/google (§7.1): verifica el ID token, busca al usuario por su cuenta de Google o por
- * correo (y lo enlaza), y si no existe lo crea como pasajero. Devuelve el JWT propio.
- * @param {{ idToken: string }} datos
+ * correo. La app puede crear un pasajero; el panel exige una cuenta con acceso.
+ * @param {{ idToken: string, panel?: boolean }} datos
  * @returns {Promise<{ token: string, usuario: object, nuevo: boolean }>}
  * @throws {ErrorApp} NO_AUTENTICADO si el token no vale, el correo no está verificado o ese
  *   correo ya está enlazado a otra cuenta de Google
  */
-export async function entrarConGoogle({ idToken }) {
+export async function entrarConGoogle({ idToken, panel = false }) {
   const google = await verificarIdTokenGoogle(idToken, config.google.clienteIdWeb);
   try {
-    return await buscarOCrearConGoogle(google);
+    return await buscarOCrearConGoogle(google, panel);
   } catch (error) {
     // Dos primeros ingresos simultáneos de la misma cuenta: el segundo ya encuentra al usuario.
     if (!esViolacionUnique(error)) throw error;
-    return buscarOCrearConGoogle(google);
+    return buscarOCrearConGoogle(google, panel);
   }
 }
 
-function buscarOCrearConGoogle(google) {
+function verificarAccesoGoogle(usuario, panel) {
+  if (panel && !ROLES_PANEL.has(usuario?.rol)) {
+    throw new ErrorApp(CODIGOS_ERROR.SIN_ACCESO, 'Esta cuenta no tiene acceso al panel');
+  }
+}
+
+function buscarOCrearConGoogle(google, panel) {
   return conTransaccion(async (cliente) => {
     const enlazado = await usuarios.buscarPorGoogleSub(cliente, google.sub);
     if (enlazado) {
+      verificarAccesoGoogle(enlazado, panel);
       const usuario = await usuarios.refrescarFoto(cliente, enlazado, google.fotoUrl);
       return { token: firmarToken(usuario), usuario, nuevo: false };
     }
@@ -76,6 +84,7 @@ function buscarOCrearConGoogle(google) {
       throw new ErrorApp(CODIGOS_ERROR.NO_AUTENTICADO, 'Tu correo de Google no está verificado');
     }
     const porCorreo = await usuarios.buscarPorCorreoParaEnlazar(cliente, google.correo);
+    verificarAccesoGoogle(porCorreo, panel);
     if (porCorreo?.google_sub) {
       throw new ErrorApp(
         CODIGOS_ERROR.NO_AUTENTICADO,

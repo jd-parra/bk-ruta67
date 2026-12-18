@@ -35,6 +35,7 @@ export const esquemaGoogle = z.object({
     .string({ error: 'Falta el token de Google' })
     .min(1, 'Falta el token de Google')
     .max(4096, 'El token de Google no es válido'),
+  panel: z.boolean().optional(),
 });
 
 const nombre = z

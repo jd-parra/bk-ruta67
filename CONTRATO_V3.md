@@ -246,8 +246,8 @@ Cada cambio de km, tipo o tarifa manual queda en el historial, con la fecha y qu
 ### 7.1 Entrar con Google (lo principal)
 
 1. La app (o el panel) hace el inicio de sesión con Google y obtiene un **ID token**.
-2. `POST /auth/google` `{ idToken }` → `200 { token, usuario, nuevo: boolean }`
-3. El backend verifica el token con Google. **El `aud` del token se valida contra el client ID web** (`GOOGLE_CLIENT_ID_WEB`): con el inicio de sesión nativo de Android, `aud` trae el client ID web y el de Android solo aparece en `azp`. El panel usa ese mismo client ID web. Luego busca al usuario por su cuenta de Google o por correo, y si no existe lo crea como `pasajero`. Devuelve el **JWT propio** de siempre.
+2. `POST /auth/google` `{ idToken, panel?: boolean }` → `200 { token, usuario, nuevo: boolean }`. El panel envía `panel: true` y la app omite el campo.
+3. El backend verifica el token con Google. **El `aud` del token se valida contra el client ID web** (`GOOGLE_CLIENT_ID_WEB`): con el inicio de sesión nativo de Android, `aud` trae el client ID web y el de Android solo aparece en `azp`. El panel usa ese mismo client ID web. Luego busca al usuario por su cuenta de Google o por correo. En la app, si no existe, lo crea como `pasajero`. En el panel, solo `admin_linea` y `central` pueden entrar. Una cuenta sin acceso recibe `403 SIN_ACCESO` antes de que se cree o enlace un usuario. Si el ingreso se autoriza, devuelve el **JWT propio** de siempre.
 
 Choferes, recolectores y admins de línea **no se registran solos**: el admin de la línea (o la central) los da de alta con su correo de Google. Cuando entran con Google por primera vez, la cuenta se enlaza y reciben su rol.
 
@@ -259,7 +259,7 @@ Después del primer ingreso, la app va preguntando **solo lo que falta**, un pas
 
 ```ts
 interface Onboarding {
-  completo: boolean;               // no queda ningún paso obligatorio pendiente
+  completo: boolean;               // todos los pasos están listos u omitidos
   pasos: {
     id: "telefono" | "ubicacion" | "tramos" | "categoria";
     estado: "pendiente" | "listo" | "omitido";
@@ -273,12 +273,13 @@ interface Onboarding {
 | `telefono` | No (**sí antes de pagar**) | "Tu número aparece en el pago móvil: así el chofer reconoce que el pago es tuyo." | `PATCH /me { telefono }` (se guarda sin verificar) |
 | `ubicacion` | No | "Para mostrarte primero los tramos que pasan cerca de ti." | Permiso de ubicación o pin en el mapa → `PATCH /me { ubicacion }` |
 | `tramos` | No | "Guarda los tramos que usas para verlos apenas abras la app." | Sugeridos cerca de su ubicación (§9) → `PUT /me/tramos` |
-| `categoria` | No | "Si eres estudiante, adulto mayor o tienes una discapacidad, te mostramos el precio con descuento." | `PATCH /me { categoria }` |
+| `categoria` | No | "Si eres estudiante, adulto mayor o tienes una discapacidad, te mostramos el precio con descuento." | Elegir General, Estudiante o Exonerado y confirmar con `PATCH /me { categoria }`. También se puede cambiar desde Perfil. |
 
 - `GET /me/onboarding` → `Onboarding`
 - `POST /me/onboarding/omitir` `{ paso }` → `Onboarding` (solo pasos no obligatorios)
 - Si la ubicación llega antes que los tramos, la app ya puede sugerir tramos cercanos en el paso siguiente.
-- Mientras `completo` sea false, la app vuelve al primer paso pendiente al abrir.
+- Mientras `completo` sea false, la app ofrece retomar el primer paso pendiente al abrir. Todos los pasos son opcionales y el pasajero puede ir a Inicio con pasos pendientes.
+- La tarifa General se aplica por defecto. El paso queda `pendiente` hasta que el pasajero responda. Confirmar General lo deja `listo`. «Ahora no» lo deja `omitido` y conserva la tarifa vigente.
 - **Teléfono después:** el primer ingreso usa solo el correo de Google, y el pasajero entra a Inicio sin teléfono. El paso `telefono` se puede omitir como los demás opcionales. Se exige al reportar un pago móvil: sin teléfono, `POST /pagos` responde `422 ONBOARDING_INCOMPLETO` y la app lleva al paso `telefono`.
 
 ---
@@ -286,7 +287,7 @@ interface Onboarding {
 ## 8. Endpoints
 
 ### 8.1 Auth y perfil
-- `POST /auth/google` `{ idToken }` → `{ token, usuario, nuevo }`
+- `POST /auth/google` `{ idToken, panel?: boolean }` → `{ token, usuario, nuevo }`. Con `panel: true`, una cuenta sin acceso recibe `403 SIN_ACCESO` (§7.1).
 - `GET /me` → `Usuario`
 - `PATCH /me` `{ nombre?, telefono?, categoria?, ubicacion?: { lat, lng } | null }` → `Usuario`. Teléfono repetido → `409 CONFLICTO`.
 - `GET /me/onboarding` · `POST /me/onboarding/omitir` (§7.2)
@@ -547,7 +548,7 @@ Las migraciones del v3 son **aditivas**: no borran tablas ni columnas del v2, pa
 
 - **Se quedan sin uso** (pagos del v2 apagados): `boletos`, `cobros`, `conflictos`, `movimientos`, `billeteras`, `recargas`, `avisos`.
 - **Se quedan igual:** `tabuladores`, `feriados`, `ubicaciones_unidad` (solo la última).
-- **`usuarios`:** `google_sub UNIQUE NULL`, `correo UNIQUE NULL`, `foto_url`, `telefono UNIQUE NULL` (deja de ser obligatorio), `clave_hash NULL`, `rol`: se agregan `chofer` y `admin_linea`; `recolector` se queda y los recolectores que existen siguen siendo recolectores (§3.1), `categoria`, `ubicacion_lat`/`ubicacion_lng`, `permisos JSONB DEFAULT '{}'`, `onboarding_omitidos TEXT[]`. `categoria_verificada` y `bloqueado` se quedan (los usa el v2).
+- **`usuarios`:** `google_sub UNIQUE NULL`, `correo UNIQUE NULL`, `foto_url`, `telefono UNIQUE NULL` (deja de ser obligatorio), `clave_hash NULL`, `rol`: se agregan `chofer` y `admin_linea`; `recolector` se queda y los recolectores que existen siguen siendo recolectores (§3.1), `categoria`, `categoria_confirmada BOOLEAN DEFAULT false`, `ubicacion_lat`/`ubicacion_lng`, `permisos JSONB DEFAULT '{}'`, `onboarding_omitidos TEXT[]`. `categoria_verificada` y `bloqueado` se quedan (los usa el v2).
 - **`usuarios_lineas`** `(usuario_id, linea_id)`: qué líneas administra cada admin de línea.
 - **`unidades.chofer_id`** `UUID UNIQUE NULL`: el chofer fijo de cada unidad (un chofer, una unidad).
 - **`lineas`:** + `color`.
@@ -585,6 +586,8 @@ Las migraciones del v3 son **aditivas**: no borran tablas ni columnas del v2, pa
 ---
 
 ## 16. Decisiones
+
+- ✅ **2026-12-15.** El onboarding queda completo al resolver u omitir todos los pasos y permite ir a Inicio con pasos pendientes. Confirmar General deja el paso listo; «Ahora no» lo omite conservando la tarifa vigente (§7.2). El ingreso con Google al panel se limita a `admin_linea` y `central` (§7.1).
 
 - ✅ El pago del v3 es pago móvil directo al autobús, y el chofer lo valida.
 - ✅ Los pagos del v2 (boletos, saldo, recargas, NFC/HCE/QR, sincronización de cobros) **no se borran: se desactivan y quedan ocultos** en el backend y en la app (§3.1), para poder reactivarlos.

@@ -1,6 +1,6 @@
 const COLUMNAS = `id, nombre, telefono, clave_hash, rol, categoria, categoria_verificada,
   bloqueado, creado_en, google_sub, correo, foto_url, ubicacion_lat, ubicacion_lng, permisos,
-  onboarding_omitidos`;
+  onboarding_omitidos, categoria_confirmada`;
 
 /**
  * @param {import('pg').Pool | import('pg').PoolClient} bd
@@ -110,6 +110,8 @@ export async function actualizarPerfil(bd, id, { nombre, telefono, categoria, ub
   if (categoria !== undefined) {
     poner('categoria', categoria);
     poner('categoria_verificada', categoria === 'general');
+    poner('categoria_confirmada', true);
+    campos.push("onboarding_omitidos = array_remove(onboarding_omitidos, 'categoria')");
   }
   if (ubicacion !== undefined) {
     poner('ubicacion_lat', ubicacion?.lat ?? null);

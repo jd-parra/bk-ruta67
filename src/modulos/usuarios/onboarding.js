@@ -13,16 +13,12 @@ export const ESTADOS_PASO = Object.freeze({
   OMITIDO: 'omitido',
 });
 
-/**
- * ¿El paso ya tiene su dato?
- * PENDIENTE DE DECISIÓN (José): cuándo queda "listo" el paso categoria, que siempre tiene valor.
- * Por ahora: listo si no es "general"; un pasajero general lo pasa con "Ahora no".
- */
+/** ¿El paso ya tiene su dato? Las categorías especiales existentes ya cuentan como elegidas. */
 const PASO_LISTO = {
   telefono: (usuario) => usuario.telefono !== null,
   ubicacion: (usuario) => usuario.ubicacion_lat !== null,
   tramos: (_usuario, tramosGuardados) => tramosGuardados > 0,
-  categoria: (usuario) => usuario.categoria !== CATEGORIAS.GENERAL,
+  categoria: (usuario) => usuario.categoria_confirmada || usuario.categoria !== CATEGORIAS.GENERAL,
 };
 
 /**
@@ -46,19 +42,11 @@ export function armarOnboarding(usuario, tramosGuardados) {
     estado: estadoDelPaso(id, usuario, tramosGuardados, omitidos),
     obligatorio: esPasoObligatorio(id),
   }));
-  return { completo: estaCompleto(pasos), pasos };
+  return { completo: !pasos.some((paso) => paso.estado === ESTADOS_PASO.PENDIENTE), pasos };
 }
 
 function estadoDelPaso(id, usuario, tramosGuardados, omitidos) {
   if (PASO_LISTO[id](usuario, tramosGuardados)) return ESTADOS_PASO.LISTO;
   if (omitidos.has(id)) return ESTADOS_PASO.OMITIDO;
   return ESTADOS_PASO.PENDIENTE;
-}
-
-/**
- * PENDIENTE DE DECISIÓN (José): el contrato dice "ningún paso obligatorio pendiente", y hoy no
- * hay obligatorios, así que esto siempre da true. Se deja la lectura literal hasta que se decida.
- */
-function estaCompleto(pasos) {
-  return !pasos.some((paso) => paso.obligatorio && paso.estado === ESTADOS_PASO.PENDIENTE);
 }

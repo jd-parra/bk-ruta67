@@ -2,7 +2,9 @@
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
+import { ipKeyGenerator } from 'express-rate-limit';
 import { pool } from '../src/bd/pool.js';
+import { limitarGoogle } from '../src/middlewares/limitar.js';
 import { armarUsuario } from '../src/modulos/usuarios/perfil.js';
 import { buscarPorId } from '../src/modulos/usuarios/repositorio.js';
 import { fijarObtenedorCertificados } from '../src/modulos/auth/google.js';
@@ -19,7 +21,7 @@ after(async () => {
   await pool.end();
 });
 
-const entrar = (idToken) => request(app).post(`${API}/auth/google`).send({ idToken });
+const entrar = (idToken, panel) => request(app).post(`${API}/auth/google`).send({ idToken, panel });
 const conToken = (token) => ({
   get: (ruta) => request(app).get(`${API}${ruta}`).set('Authorization', `Bearer ${token}`),
   patch: (ruta, cuerpo) =>
@@ -73,6 +75,7 @@ describe('POST /auth/google', () => {
     assert.equal(usuario.categoria, 'general');
     assert.equal(usuario.ubicacion, null);
     assert.deepEqual(usuario.lineas, []);
+    assert.equal(usuario.onboarding.completo, false);
     assert.deepEqual(usuario.onboarding.pasos, PASOS_PENDIENTES);
     const billetera = await pool.query(
       'SELECT saldo_disponible FROM pasaje.billeteras WHERE usuario_id = $1',
@@ -91,6 +94,52 @@ describe('POST /auth/google', () => {
     assert.equal(res.body.nuevo, false);
     assert.equal(res.body.usuario.id, primero.body.id);
     assert.equal(res.body.usuario.fotoUrl, 'https://lh3.googleusercontent.com/b');
+  });
+
+  test('panel: rechaza cuentas sin acceso antes de crear, enlazar o actualizar', async () => {
+    const desconocido = { sub: 'google-sin-acceso', email: 'sin-acceso@gmail.com' };
+    const pasajero = { sub: 'google-ana', email: 'ana.pasajera@ruta67.test' };
+    const fotoGuardada = (await conToken(tokenSofia).get('/me')).body.fotoUrl;
+    for (const cuenta of [desconocido, pasajero, { ...SOFIA, picture: 'https://x/panel' }]) {
+      const res = await entrar(idTokenDe(cuenta), true);
+      assert.equal(res.status, 403);
+      assert.equal(res.body.error.codigo, 'SIN_ACCESO');
+    }
+    const { rows } = await pool.query(
+      'SELECT correo, google_sub FROM pasaje.usuarios WHERE correo IN ($1, $2)',
+      [desconocido.email, pasajero.email],
+    );
+    assert.deepEqual(rows, [{ correo: pasajero.email, google_sub: null }]);
+    assert.equal((await conToken(tokenSofia).get('/me')).body.fotoUrl, fotoGuardada);
+    const app = await entrar(idTokenDe(desconocido), false);
+    assert.equal(app.status, 200);
+    assert.equal(app.body.nuevo, true);
+    for (const ip of ['127.0.0.1', '::ffff:127.0.0.1', '::1']) {
+      limitarGoogle.resetKey(ipKeyGenerator(ip));
+    }
+  });
+
+  test('panel: admin de línea y central enlazan su cuenta y pueden volver a entrar', async () => {
+    const correos = {
+      admin_linea: 'elena.admin@ruta67.test',
+      central: 'central.merida@ruta67.test',
+    };
+    for (const [rol, email] of Object.entries(correos)) {
+      const sub = `google-panel-${rol}`;
+      const idToken = idTokenDe({ sub, email });
+      const ingreso = await entrar(idToken, true);
+      assert.equal(ingreso.status, 200);
+      assert.equal(ingreso.body.usuario.rol, rol);
+      assert.equal(ingreso.body.nuevo, false);
+      const { rows } = await pool.query(
+        'SELECT google_sub FROM pasaje.usuarios WHERE correo = $1',
+        [email],
+      );
+      assert.equal(rows[0].google_sub, sub);
+      const reingreso = await entrar(idToken, true);
+      assert.equal(reingreso.status, 200);
+      assert.equal(reingreso.body.usuario.id, ingreso.body.usuario.id);
+    }
   });
 
   test('sin nombre en Google usa la parte del correo antes de la @', async () => {
@@ -289,6 +338,7 @@ describe('onboarding', () => {
     const res = await conToken(tokenNuevo).get('/me/onboarding');
     assert.equal(res.status, 200);
     assert.deepEqual(Object.keys(res.body).sort(), ['completo', 'pasos']);
+    assert.equal(res.body.completo, false);
     assert.deepEqual(res.body.pasos, PASOS_PENDIENTES);
   });
 
@@ -326,6 +376,30 @@ describe('onboarding', () => {
     assert.deepEqual(rows[0].onboarding_omitidos, ['tramos']);
     const perfil = await conToken(tokenSofia).get('/me');
     assert.deepEqual(perfil.body.onboarding, segundo.body);
+  });
+
+  test('General por defecto queda pendiente, se puede omitir o confirmar desde Perfil', async () => {
+    const idToken = idTokenDe({ sub: 'google-general', email: 'general@gmail.com' });
+    const { body } = await entrar(idToken);
+    const api = conToken(body.token);
+    assert.equal(body.usuario.categoria, 'general');
+    assert.equal(body.usuario.onboarding.pasos.at(-1).estado, 'pendiente');
+
+    for (const paso of ['telefono', 'ubicacion', 'tramos']) {
+      const res = await api.post('/me/onboarding/omitir', { paso });
+      assert.equal(res.body.completo, false);
+    }
+    const omitido = await api.post('/me/onboarding/omitir', { paso: 'categoria' });
+    assert.equal(omitido.body.completo, true);
+    assert.equal(omitido.body.pasos.at(-1).estado, 'omitido');
+    assert.equal((await api.get('/me')).body.categoria, 'general');
+
+    const confirmado = await api.patch('/me', { categoria: 'general' });
+    assert.equal(confirmado.status, 200);
+    assert.equal(confirmado.body.onboarding.completo, true);
+    assert.equal(confirmado.body.onboarding.pasos.at(-1).estado, 'listo');
+    const reingreso = await entrar(idToken);
+    assert.deepEqual(reingreso.body.usuario.onboarding, confirmado.body.onboarding);
   });
 
   test('un paso que no existe → 400', async () => {
