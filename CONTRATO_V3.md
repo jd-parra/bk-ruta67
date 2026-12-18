@@ -3,6 +3,7 @@
 > **Estado: aprobado por el equipo (2026-12-03).** Los cambios se avisan antes de tocar código. Reemplaza por completo a `CONTRATO.md` (v2): los boletos firmados, el saldo y el cobro por NFC/QR **se desactivan y quedan ocultos, sin borrarse** (§3.1). Las tarifas por gaceta se quedan igual.
 > Ciudad piloto: Mérida, Venezuela.
 > **Cambio 2026-12-07:** el **recolector se queda** en el v3: va en su unidad fija (opcional) y ve el turno de esa unidad; lo que hace con los pagos móviles queda **pendiente** hasta que se defina el pago móvil (§10) (§1, §8.5).
+> **Estado de implementación (2026-12-18):** el backend v3 está implementado en esta rama (`1f0400b`, 228 pruebas), pero aún no está desplegado; la app tiene las etapas 1-6 implementadas con mocks (typecheck verde, 67/67 pruebas). Falta integrar la app con la API real y completar las validaciones de dispositivo, además de resolver las etapas 7 y 8; el seguimiento detallado está en `jd-parra/ft-ruta67`, `docs/PLAN_V3.md`.
 >
 > **Cambio 2026-12-07:** el teléfono deja de ser obligatorio en el onboarding. Se entra solo con el correo de Google y el teléfono se pide antes del primer pago móvil (§7.2, §16).
 
