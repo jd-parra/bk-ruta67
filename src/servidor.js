@@ -6,6 +6,9 @@ import { iniciarTiempoReal } from './tiempoReal/socket.js';
 import { programarVencimientos } from './trabajos/vencerBoletos.js';
 import { logger } from './utils/logger.js';
 
+import { programarOperacionV3 } from './trabajos/operacionV3.js';
+
+const tareaOperacion = config.pagosV2 ? null : programarOperacionV3();
 const servidor = http.createServer(crearApp());
 const io = iniciarTiempoReal(servidor);
 const tareaVencimientos = config.pagosV2 ? programarVencimientos() : null;
@@ -33,6 +36,7 @@ async function apagar(senal) {
   // Cierra también las conexiones keep-alive: así el puerto se libera al instante
   // y nodemon puede levantar el proceso nuevo sin chocar.
   tareaVencimientos?.stop();
+  await tareaOperacion?.stop();
   io.close();
   servidor.close();
   servidor.closeAllConnections();

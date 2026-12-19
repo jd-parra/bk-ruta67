@@ -1,0 +1,6 @@
+{
+  "error": {
+    "codigo": "TRAMO_INVALIDO",
+    "mensaje": "Ese tramo no está disponible en la línea"
+  }
+}

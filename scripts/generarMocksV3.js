@@ -4,7 +4,11 @@
 //   npm run mocks
 // Borra y vuelve a sembrar la BD de pruebas; nunca toca la de desarrollo ni Supabase.
 import { mkdirSync, writeFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import { resolve, sep } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import request from 'supertest';
+import { operacion } from './escenariosMocksV3.js';
 import { crearApp } from '../src/app.js';
 import { config } from '../src/config/index.js';
 import { pool } from '../src/bd/pool.js';
@@ -17,13 +21,32 @@ if (config.entorno !== 'test' || config.pagosV2) {
   process.exit(1);
 }
 
+const bdPruebas = new URL(process.env.DATABASE_URL_PRUEBAS ?? 'invalid:');
+const bdDesarrollo = new URL(process.env.DATABASE_URL);
+const esLocal = (url) => ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+const mismoDestino =
+  esLocal(bdDesarrollo) &&
+  (bdPruebas.port || '5432') === (bdDesarrollo.port || '5432') &&
+  decodeURIComponent(bdPruebas.pathname) === decodeURIComponent(bdDesarrollo.pathname);
+if (
+  !esLocal(bdPruebas) ||
+  !['postgres:', 'postgresql:'].includes(bdPruebas.protocol) ||
+  mismoDestino
+) {
+  throw new Error(
+    'Configura DATABASE_URL_PRUEBAS con una base PostgreSQL local distinta de DATABASE_URL',
+  );
+}
+
 const app = crearApp();
-const CARPETA = new URL('../mocks/', import.meta.url);
+const CARPETA = process.env.MOCKS_V3_DIR
+  ? pathToFileURL(resolve(process.env.MOCKS_V3_DIR) + sep)
+  : new URL('../mocks/', import.meta.url);
 const tokens = {};
 
 /** `('patch', '/me/onboarding/omitir', '409_CONFLICTO')` → `PATCH_me_onboarding_omitir.409_CONFLICTO.json` */
 function guardar(metodo, ruta, cuerpo, variante) {
-  const nombre = `${metodo.toUpperCase()}${ruta.replaceAll('/', '_')}`;
+  const nombre = `${metodo.toUpperCase()}${ruta.replace(/\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/gi, '/id').replaceAll('/', '_')}`;
   const archivo = variante ? `${nombre}.${variante}.json` : `${nombre}.json`;
   writeFileSync(new URL(archivo, CARPETA), `${JSON.stringify(cuerpo, null, 2)}\n`);
 }
@@ -34,7 +57,20 @@ async function llamar(metodo, ruta, { quien, token, cuerpo, variante, guardarCom
   const bearer = token ?? tokens[quien];
   if (bearer) peticion = peticion.set('Authorization', `Bearer ${bearer}`);
   const res = await (cuerpo ? peticion.send(cuerpo) : peticion);
-  if (guardarComo !== false) guardar(metodo, ruta, res.body, variante ?? guardarComo);
+  const esperado = /^\d{3}_/.test(variante ?? '') ? Number(variante.slice(0, 3)) : null;
+  if (esperado) {
+    assert.equal(res.status, esperado, JSON.stringify(res.body));
+    assert.equal(res.body.error?.codigo, variante.slice(4));
+  } else {
+    assert(res.status < 300, JSON.stringify(res.body));
+  }
+  if (guardarComo !== false)
+    guardar(
+      metodo,
+      ruta.split('?')[0],
+      res.status === 204 ? null : res.body,
+      variante ?? guardarComo,
+    );
   return res.body;
 }
 
@@ -44,6 +80,9 @@ async function iniciarSesiones() {
     luis: '04140000002',
     carlos: '04140000007',
     elena: '04140000010',
+    central: '04140000003',
+    jorge: '04140000008',
+    nelson: '04140000009',
   })) {
     const login = await llamar('post', '/auth/login', {
       cuerpo: { telefono, clave: '1234' },
@@ -133,6 +172,7 @@ async function main() {
   await authGoogle();
   await perfil();
   await onboarding();
+  await operacion(llamar, CARPETA);
 
   console.log('mocks/ actualizados');
 }

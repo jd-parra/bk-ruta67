@@ -1,0 +1,18 @@
+{
+  "id": "85a7cb60-4782-4faf-ab05-a4b96dcc91cf",
+  "nombre": "Recolector adicional",
+  "correo": "recolector.ejemplo@ruta67.test",
+  "fotoUrl": null,
+  "telefono": null,
+  "rol": "recolector",
+  "categoria": "general",
+  "ubicacion": null,
+  "lineas": [],
+  "unidad": {
+    "id": "1a50ce20-eeb4-45c5-8d9e-29dfc610561f",
+    "codigo": 301,
+    "placa": "ABD301",
+    "lineaCodigo": 1
+  },
+  "creadoEn": "2026-12-19T22:47:48.961Z"
+}

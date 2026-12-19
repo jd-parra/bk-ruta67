@@ -1,0 +1,46 @@
+{
+  "tabulador": {
+    "id": "939c5193-9d6a-4402-b433-c36cab49c477",
+    "fuente": "Gaceta Oficial, septiembre 2026 (valores de prueba)",
+    "vigenteDesde": "2026-09-01T04:00:00.000Z",
+    "descuentos": {
+      "general": 0,
+      "exonerado": 0.5,
+      "estudiante": 0.5
+    },
+    "recargoDomingoFeriado": 0,
+    "urbanoMinimo": 20000,
+    "suburbano": [
+      {
+        "monto": 28000,
+        "hastaKm": 10
+      },
+      {
+        "monto": 99000,
+        "hastaKm": 9999
+      }
+    ]
+  },
+  "proximo": {
+    "id": "9fd8dffc-b019-45e1-bc3c-b2fc1bc9b163",
+    "fuente": "Gaceta Oficial, septiembre 2026 (valores de prueba)",
+    "vigenteDesde": "2099-01-01T08:00:00.000Z",
+    "descuentos": {
+      "general": 0,
+      "exonerado": 0.5,
+      "estudiante": 0.5
+    },
+    "recargoDomingoFeriado": 0,
+    "urbanoMinimo": 21000,
+    "suburbano": [
+      {
+        "monto": 28000,
+        "hastaKm": 10
+      },
+      {
+        "monto": 99000,
+        "hastaKm": 30
+      }
+    ]
+  }
+}

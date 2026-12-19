@@ -1,0 +1,60 @@
+[
+  {
+    "tramoCodigo": 1,
+    "nombre": "Centro – Chorros de Milla",
+    "km": 5,
+    "precioGaceta": 20000,
+    "tarifaManual": null,
+    "precioAplicado": 20000,
+    "precios": {
+      "general": 20000,
+      "estudiante": 10000,
+      "exonerado": 10000
+    },
+    "historial": [],
+    "historialTipo": []
+  },
+  {
+    "tramoCodigo": 2,
+    "nombre": "Centro – Milla",
+    "km": 3,
+    "precioGaceta": 20000,
+    "tarifaManual": null,
+    "precioAplicado": 20000,
+    "precios": {
+      "general": 20000,
+      "estudiante": 10000,
+      "exonerado": 10000
+    },
+    "historial": [],
+    "historialTipo": []
+  },
+  {
+    "tramoCodigo": 8,
+    "nombre": "Tramo de muestra",
+    "km": 7,
+    "precioGaceta": 20000,
+    "tarifaManual": 30000,
+    "precioAplicado": 30000,
+    "precios": {
+      "general": 30000,
+      "estudiante": 15000,
+      "exonerado": 15000
+    },
+    "historial": [
+      {
+        "km": 7,
+        "tarifaManual": 30000,
+        "cambiadoPor": "00000000-0000-4000-8000-000000000010",
+        "cambiadoEn": "2026-12-19T22:47:48.569Z"
+      },
+      {
+        "km": 7,
+        "tarifaManual": null,
+        "cambiadoPor": "00000000-0000-4000-8000-000000000010",
+        "cambiadoEn": "2026-12-19T22:47:48.498Z"
+      }
+    ],
+    "historialTipo": []
+  }
+]

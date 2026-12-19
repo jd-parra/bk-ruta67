@@ -1,0 +1,14 @@
+{
+  "id": "689aee7a-4bac-484c-8a42-fe89207396f4",
+  "unidad": {
+    "id": "29364e31-5bac-4f12-af6e-d55993b5f425",
+    "codigo": 101,
+    "placa": "AB123CD",
+    "lineaCodigo": 1
+  },
+  "tramoCodigo": 1,
+  "sentido": "ida",
+  "estado": "en_parada",
+  "salidaEstimadaEn": null,
+  "iniciadoEn": "2026-12-19T22:47:49.251Z"
+}

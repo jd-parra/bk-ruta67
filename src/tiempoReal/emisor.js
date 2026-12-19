@@ -7,7 +7,7 @@ let emitirReal = () => {};
 
 /**
  * Conecta el emisor a una instancia de Socket.IO (o a un espía en pruebas).
- * @param {(sala: string, evento: string, datos: unknown) => void} fn
+ * @param {(sala: string | string[], evento: string, datos: unknown) => void} fn
  */
 export function configurarEmisor(fn) {
   emitirReal = fn;
@@ -15,7 +15,7 @@ export function configurarEmisor(fn) {
 
 /**
  * Emite un evento a una sala. Nunca lanza: un fallo de tiempo real no debe tumbar un cobro.
- * @param {string} sala usar SALAS
+ * @param {string | string[]} sala usar SALAS
  * @param {string} evento usar EVENTOS
  * @param {unknown} datos
  */

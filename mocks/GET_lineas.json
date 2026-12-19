@@ -1,0 +1,706 @@
+[
+  {
+    "id": "ac5d0c85-937f-4c35-8621-e09fc84f7727",
+    "codigo": 1,
+    "nombre": "Chorros de Milla",
+    "tipo": "urbana",
+    "color": "#712DDD",
+    "tramos": [
+      {
+        "id": "8f5ec21f-1cdf-47bc-857d-b6c9c1f04dfa",
+        "codigo": 1,
+        "nombre": "Centro – Chorros de Milla",
+        "km": 5,
+        "tarifaManual": null,
+        "tarifaCompleta": 20000,
+        "precios": {
+          "general": 20000,
+          "estudiante": 10000,
+          "exonerado": 10000
+        },
+        "color": "#712DDD",
+        "vueltaIgualIda": false,
+        "recorridos": {
+          "ida": {
+            "sentido": "ida",
+            "desde": "Centro",
+            "hasta": "Chorros de Milla",
+            "trazo": [
+              [
+                8.5927,
+                -71.1449
+              ],
+              [
+                8.6005,
+                -71.1412
+              ],
+              [
+                8.6102,
+                -71.1376
+              ],
+              [
+                8.6195,
+                -71.1338
+              ],
+              [
+                8.629,
+                -71.13
+              ]
+            ],
+            "paradas": [
+              {
+                "id": "20ec25f6-f6e6-41cd-8c5f-0eedacd024e3",
+                "sentido": "ida",
+                "orden": 1,
+                "nombre": "Plaza Bolívar",
+                "lat": 8.5927,
+                "lng": -71.1449,
+                "tipo": "fija",
+                "suspendida": {
+                  "motivo": "Cierre temporal",
+                  "hasta": "2026-12-20T10:47:49.609Z"
+                },
+                "provisional": null
+              },
+              {
+                "id": "298174da-db0b-4176-868c-3f3601bccac0",
+                "sentido": "ida",
+                "orden": 1.5,
+                "nombre": "Parada temporal",
+                "lat": 8.5927,
+                "lng": -71.1449,
+                "tipo": "provisional",
+                "suspendida": null,
+                "provisional": {
+                  "motivo": "Obras",
+                  "hasta": "2026-12-20T10:47:49.569Z",
+                  "creadaPor": "chofer"
+                }
+              },
+              {
+                "id": "32a46574-08c3-4e7e-bb3c-564169ec7fd5",
+                "sentido": "ida",
+                "orden": 2,
+                "nombre": "Av. 2 Lora",
+                "lat": 8.6102,
+                "lng": -71.1376,
+                "tipo": "fija",
+                "suspendida": null,
+                "provisional": null
+              },
+              {
+                "id": "84bc4f97-5571-45fd-b371-12663f6803f5",
+                "sentido": "ida",
+                "orden": 3,
+                "nombre": "Chorros de Milla",
+                "lat": 8.629,
+                "lng": -71.13,
+                "tipo": "fija",
+                "suspendida": null,
+                "provisional": null
+              }
+            ]
+          },
+          "vuelta": {
+            "sentido": "vuelta",
+            "desde": "Chorros de Milla",
+            "hasta": "Centro",
+            "trazo": [
+              [
+                8.629,
+                -71.13
+              ],
+              [
+                8.6195,
+                -71.1338
+              ],
+              [
+                8.6112,
+                -71.1376
+              ],
+              [
+                8.6005,
+                -71.1412
+              ],
+              [
+                8.5927,
+                -71.1449
+              ]
+            ],
+            "paradas": [
+              {
+                "id": "ae0ea269-176c-439d-950c-60a4d6edfccd",
+                "sentido": "vuelta",
+                "orden": 1,
+                "nombre": "Chorros de Milla",
+                "lat": 8.629,
+                "lng": -71.13,
+                "tipo": "fija",
+                "suspendida": null,
+                "provisional": null
+              },
+              {
+                "id": "2a687dda-0336-44d8-8562-ea938e43abe2",
+                "sentido": "vuelta",
+                "orden": 2,
+                "nombre": "Av. 2 Lora",
+                "lat": 8.6102,
+                "lng": -71.1376,
+                "tipo": "fija",
+                "suspendida": null,
+                "provisional": null
+              },
+              {
+                "id": "2a3debcd-4b35-42cf-92c6-1b4b99d8ea14",
+                "sentido": "vuelta",
+                "orden": 3,
+                "nombre": "Plaza Bolívar",
+                "lat": 8.5927,
+                "lng": -71.1449,
+                "tipo": "fija",
+                "suspendida": null,
+                "provisional": null
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "5e0e6bb2-d1f8-4a0a-b81c-b8bbde10e305",
+        "codigo": 2,
+        "nombre": "Centro – Milla",
+        "km": 3,
+        "tarifaManual": null,
+        "tarifaCompleta": 20000,
+        "precios": {
+          "general": 20000,
+          "estudiante": 10000,
+          "exonerado": 10000
+        },
+        "color": "#712DDD",
+        "vueltaIgualIda": true,
+        "recorridos": {
+          "ida": {
+            "sentido": "ida",
+            "desde": "Centro",
+            "hasta": "Milla",
+            "trazo": [
+              [
+                8.5927,
+                -71.1449
+              ],
+              [
+                8.5991,
+                -71.1415
+              ],
+              [
+                8.605,
+                -71.138
+              ]
+            ],
+            "paradas": [
+              {
+                "id": "c9a6b51a-63ce-44d5-ab87-24bf693be354",
+                "sentido": "ida",
+                "orden": 1,
+                "nombre": "Plaza Bolívar",
+                "lat": 8.5927,
+                "lng": -71.1449,
+                "tipo": "fija",
+                "suspendida": null,
+                "provisional": null
+              },
+              {
+                "id": "09456e7f-16ac-4198-854c-a122627926f3",
+                "sentido": "ida",
+                "orden": 2,
+                "nombre": "Milla",
+                "lat": 8.605,
+                "lng": -71.138,
+                "tipo": "fija",
+                "suspendida": null,
+                "provisional": null
+              }
+            ]
+          },
+          "vuelta": {
+            "sentido": "vuelta",
+            "desde": "Milla",
+            "hasta": "Centro",
+            "trazo": [
+              [
+                8.605,
+                -71.138
+              ],
+              [
+                8.5991,
+                -71.1415
+              ],
+              [
+                8.5927,
+                -71.1449
+              ]
+            ],
+            "paradas": [
+              {
+                "id": "09456e7f-16ac-4198-854c-a122627926f3",
+                "sentido": "vuelta",
+                "orden": 1,
+                "nombre": "Milla",
+                "lat": 8.605,
+                "lng": -71.138,
+                "tipo": "fija",
+                "suspendida": null,
+                "provisional": null
+              },
+              {
+                "id": "c9a6b51a-63ce-44d5-ab87-24bf693be354",
+                "sentido": "vuelta",
+                "orden": 2,
+                "nombre": "Plaza Bolívar",
+                "lat": 8.5927,
+                "lng": -71.1449,
+                "tipo": "fija",
+                "suspendida": null,
+                "provisional": null
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "f2e9d699-7199-450b-a00e-ddb405d78265",
+    "codigo": 2,
+    "nombre": "San Benito",
+    "tipo": "urbana",
+    "color": "#0EA5E9",
+    "tramos": [
+      {
+        "id": "f799175d-825c-4273-90ca-30964ee49161",
+        "codigo": 1,
+        "nombre": "Centro – San Benito",
+        "km": 4,
+        "tarifaManual": null,
+        "tarifaCompleta": 20000,
+        "precios": {
+          "general": 20000,
+          "estudiante": 10000,
+          "exonerado": 10000
+        },
+        "color": "#0EA5E9",
+        "vueltaIgualIda": true,
+        "recorridos": {
+          "ida": {
+            "sentido": "ida",
+            "desde": "Centro",
+            "hasta": "San Benito",
+            "trazo": [
+              [
+                8.5927,
+                -71.1449
+              ],
+              [
+                8.5872,
+                -71.1521
+              ],
+              [
+                8.581,
+                -71.16
+              ]
+            ],
+            "paradas": [
+              {
+                "id": "d99829ea-82f5-489f-a542-094e6a3b5537",
+                "sentido": "ida",
+                "orden": 1,
+                "nombre": "Plaza Bolívar",
+                "lat": 8.5927,
+                "lng": -71.1449,
+                "tipo": "fija",
+                "suspendida": null,
+                "provisional": null
+              },
+              {
+                "id": "33aa0422-19f6-4e57-b282-1266521646bf",
+                "sentido": "ida",
+                "orden": 2,
+                "nombre": "San Benito",
+                "lat": 8.581,
+                "lng": -71.16,
+                "tipo": "fija",
+                "suspendida": null,
+                "provisional": null
+              }
+            ]
+          },
+          "vuelta": {
+            "sentido": "vuelta",
+            "desde": "San Benito",
+            "hasta": "Centro",
+            "trazo": [
+              [
+                8.581,
+                -71.16
+              ],
+              [
+                8.5872,
+                -71.1521
+              ],
+              [
+                8.5927,
+                -71.1449
+              ]
+            ],
+            "paradas": [
+              {
+                "id": "33aa0422-19f6-4e57-b282-1266521646bf",
+                "sentido": "vuelta",
+                "orden": 1,
+                "nombre": "San Benito",
+                "lat": 8.581,
+                "lng": -71.16,
+                "tipo": "fija",
+                "suspendida": null,
+                "provisional": null
+              },
+              {
+                "id": "d99829ea-82f5-489f-a542-094e6a3b5537",
+                "sentido": "vuelta",
+                "orden": 2,
+                "nombre": "Plaza Bolívar",
+                "lat": 8.5927,
+                "lng": -71.1449,
+                "tipo": "fija",
+                "suspendida": null,
+                "provisional": null
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "6fe77b97-fef7-44e8-b286-a543d45f5438",
+    "codigo": 3,
+    "nombre": "Mérida – Ejido",
+    "tipo": "suburbana",
+    "color": "#16A34A",
+    "tramos": [
+      {
+        "id": "e608fae5-2f35-49c5-91bd-da2779d1c98f",
+        "codigo": 1,
+        "nombre": "Centro – Ejido",
+        "km": 9,
+        "tarifaManual": null,
+        "tarifaCompleta": 28000,
+        "precios": {
+          "general": 28000,
+          "estudiante": 14000,
+          "exonerado": 14000
+        },
+        "color": "#16A34A",
+        "vueltaIgualIda": true,
+        "recorridos": {
+          "ida": {
+            "sentido": "ida",
+            "desde": "Centro",
+            "hasta": "Ejido",
+            "trazo": [
+              [
+                8.5927,
+                -71.1449
+              ],
+              [
+                8.5835,
+                -71.1612
+              ],
+              [
+                8.5734,
+                -71.1803
+              ],
+              [
+                8.565,
+                -71.195
+              ],
+              [
+                8.5562,
+                -71.2168
+              ],
+              [
+                8.548,
+                -71.237
+              ]
+            ],
+            "paradas": [
+              {
+                "id": "90d7a0ee-014d-4527-9e6a-f2798b3fa2a0",
+                "sentido": "ida",
+                "orden": 1,
+                "nombre": "Plaza Bolívar",
+                "lat": 8.5927,
+                "lng": -71.1449,
+                "tipo": "fija",
+                "suspendida": null,
+                "provisional": null
+              },
+              {
+                "id": "8e2b615a-9940-4d99-b095-d62ff62fb6be",
+                "sentido": "ida",
+                "orden": 2,
+                "nombre": "Viaducto Campo Elías",
+                "lat": 8.5835,
+                "lng": -71.1612,
+                "tipo": "fija",
+                "suspendida": null,
+                "provisional": null
+              },
+              {
+                "id": "aa12af15-557f-442b-829f-9da2374e9e1f",
+                "sentido": "ida",
+                "orden": 3,
+                "nombre": "La Parroquia",
+                "lat": 8.565,
+                "lng": -71.195,
+                "tipo": "fija",
+                "suspendida": null,
+                "provisional": null
+              },
+              {
+                "id": "2d48c5e6-306b-4ba8-ac4a-7f628ec7d68c",
+                "sentido": "ida",
+                "orden": 4,
+                "nombre": "Ejido centro",
+                "lat": 8.548,
+                "lng": -71.237,
+                "tipo": "fija",
+                "suspendida": null,
+                "provisional": null
+              }
+            ]
+          },
+          "vuelta": {
+            "sentido": "vuelta",
+            "desde": "Ejido",
+            "hasta": "Centro",
+            "trazo": [
+              [
+                8.548,
+                -71.237
+              ],
+              [
+                8.5562,
+                -71.2168
+              ],
+              [
+                8.565,
+                -71.195
+              ],
+              [
+                8.5734,
+                -71.1803
+              ],
+              [
+                8.5835,
+                -71.1612
+              ],
+              [
+                8.5927,
+                -71.1449
+              ]
+            ],
+            "paradas": [
+              {
+                "id": "2d48c5e6-306b-4ba8-ac4a-7f628ec7d68c",
+                "sentido": "vuelta",
+                "orden": 1,
+                "nombre": "Ejido centro",
+                "lat": 8.548,
+                "lng": -71.237,
+                "tipo": "fija",
+                "suspendida": null,
+                "provisional": null
+              },
+              {
+                "id": "aa12af15-557f-442b-829f-9da2374e9e1f",
+                "sentido": "vuelta",
+                "orden": 2,
+                "nombre": "La Parroquia",
+                "lat": 8.565,
+                "lng": -71.195,
+                "tipo": "fija",
+                "suspendida": null,
+                "provisional": null
+              },
+              {
+                "id": "8e2b615a-9940-4d99-b095-d62ff62fb6be",
+                "sentido": "vuelta",
+                "orden": 3,
+                "nombre": "Viaducto Campo Elías",
+                "lat": 8.5835,
+                "lng": -71.1612,
+                "tipo": "fija",
+                "suspendida": null,
+                "provisional": null
+              },
+              {
+                "id": "90d7a0ee-014d-4527-9e6a-f2798b3fa2a0",
+                "sentido": "vuelta",
+                "orden": 4,
+                "nombre": "Plaza Bolívar",
+                "lat": 8.5927,
+                "lng": -71.1449,
+                "tipo": "fija",
+                "suspendida": null,
+                "provisional": null
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "ff080dae-2042-4e8f-9f46-ecf272786cd1",
+        "codigo": 2,
+        "nombre": "Centro – La Parroquia",
+        "km": 6,
+        "tarifaManual": null,
+        "tarifaCompleta": 28000,
+        "precios": {
+          "general": 28000,
+          "estudiante": 14000,
+          "exonerado": 14000
+        },
+        "color": "#16A34A",
+        "vueltaIgualIda": true,
+        "recorridos": {
+          "ida": {
+            "sentido": "ida",
+            "desde": "Centro",
+            "hasta": "La Parroquia",
+            "trazo": [
+              [
+                8.5927,
+                -71.1449
+              ],
+              [
+                8.5835,
+                -71.1612
+              ],
+              [
+                8.5734,
+                -71.1803
+              ],
+              [
+                8.565,
+                -71.195
+              ]
+            ],
+            "paradas": [
+              {
+                "id": "d021bf01-7956-4ab3-896e-f02cd9a70e7f",
+                "sentido": "ida",
+                "orden": 1,
+                "nombre": "Plaza Bolívar",
+                "lat": 8.5927,
+                "lng": -71.1449,
+                "tipo": "fija",
+                "suspendida": null,
+                "provisional": null
+              },
+              {
+                "id": "a7c9c9ac-a6c7-4749-a65c-9fcaffffa39a",
+                "sentido": "ida",
+                "orden": 2,
+                "nombre": "Viaducto Campo Elías",
+                "lat": 8.5835,
+                "lng": -71.1612,
+                "tipo": "fija",
+                "suspendida": null,
+                "provisional": null
+              },
+              {
+                "id": "87628ce7-0a40-4bc0-a19e-a2f635f9af97",
+                "sentido": "ida",
+                "orden": 3,
+                "nombre": "La Parroquia",
+                "lat": 8.565,
+                "lng": -71.195,
+                "tipo": "fija",
+                "suspendida": null,
+                "provisional": null
+              }
+            ]
+          },
+          "vuelta": {
+            "sentido": "vuelta",
+            "desde": "La Parroquia",
+            "hasta": "Centro",
+            "trazo": [
+              [
+                8.565,
+                -71.195
+              ],
+              [
+                8.5734,
+                -71.1803
+              ],
+              [
+                8.5835,
+                -71.1612
+              ],
+              [
+                8.5927,
+                -71.1449
+              ]
+            ],
+            "paradas": [
+              {
+                "id": "87628ce7-0a40-4bc0-a19e-a2f635f9af97",
+                "sentido": "vuelta",
+                "orden": 1,
+                "nombre": "La Parroquia",
+                "lat": 8.565,
+                "lng": -71.195,
+                "tipo": "fija",
+                "suspendida": null,
+                "provisional": null
+              },
+              {
+                "id": "a7c9c9ac-a6c7-4749-a65c-9fcaffffa39a",
+                "sentido": "vuelta",
+                "orden": 2,
+                "nombre": "Viaducto Campo Elías",
+                "lat": 8.5835,
+                "lng": -71.1612,
+                "tipo": "fija",
+                "suspendida": null,
+                "provisional": null
+              },
+              {
+                "id": "d021bf01-7956-4ab3-896e-f02cd9a70e7f",
+                "sentido": "vuelta",
+                "orden": 3,
+                "nombre": "Plaza Bolívar",
+                "lat": 8.5927,
+                "lng": -71.1449,
+                "tipo": "fija",
+                "suspendida": null,
+                "provisional": null
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "4be84942-515d-4e2e-84d3-9cc2b80e6f52",
+    "codigo": 8,
+    "nombre": "Línea de muestra",
+    "tipo": "urbana",
+    "color": "#6532AA",
+    "tramos": []
+  }
+]

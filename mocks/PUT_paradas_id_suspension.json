@@ -1,0 +1,14 @@
+{
+  "id": "20ec25f6-f6e6-41cd-8c5f-0eedacd024e3",
+  "sentido": "ida",
+  "orden": 1,
+  "nombre": "Plaza Bolívar",
+  "lat": 8.5927,
+  "lng": -71.1449,
+  "tipo": "fija",
+  "suspendida": {
+    "motivo": "Cierre temporal",
+    "hasta": "2026-12-20T10:47:49.609Z"
+  },
+  "provisional": null
+}

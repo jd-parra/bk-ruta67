@@ -1,0 +1,6 @@
+{
+  "error": {
+    "codigo": "SIN_ACCESO",
+    "mensaje": "Esta cuenta no tiene acceso al panel"
+  }
+}

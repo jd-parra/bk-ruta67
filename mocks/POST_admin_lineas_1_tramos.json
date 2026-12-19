@@ -1,0 +1,31 @@
+{
+  "id": "908a6f37-7e21-4d34-b4bf-36145a1aeadf",
+  "codigo": 8,
+  "nombre": "Tramo de muestra",
+  "km": 7,
+  "tarifaManual": null,
+  "tarifaCompleta": 20000,
+  "precios": {
+    "general": 20000,
+    "estudiante": 10000,
+    "exonerado": 10000
+  },
+  "color": "#712DDD",
+  "vueltaIgualIda": true,
+  "recorridos": {
+    "ida": {
+      "sentido": "ida",
+      "desde": "Tramo de muestra",
+      "hasta": "Tramo de muestra",
+      "trazo": null,
+      "paradas": []
+    },
+    "vuelta": {
+      "sentido": "vuelta",
+      "desde": "Tramo de muestra",
+      "hasta": "Tramo de muestra",
+      "trazo": null,
+      "paradas": []
+    }
+  }
+}

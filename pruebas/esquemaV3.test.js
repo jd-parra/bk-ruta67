@@ -205,7 +205,7 @@ describe('migración de los datos del v2', () => {
   // JSON) y las vuelve a subir.
   before(async () => {
     await pool.query('TRUNCATE pasaje.usuarios, pasaje.lineas, pasaje.tabuladores CASCADE');
-    await migrar({ direccion: 'down', cantidad: 2, silencioso: true });
+    await migrar({ direccion: 'down', cantidad: 3, silencioso: true });
     const { rows } = await pool.query(
       `INSERT INTO pasaje.lineas (codigo, nombre, tipo) VALUES (9, 'Vieja', 'urbana') RETURNING id`,
     );

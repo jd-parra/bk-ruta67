@@ -1,0 +1,32 @@
+[
+  {
+    "unidadCodigo": 101,
+    "placa": "AB123CD",
+    "lineaCodigo": 1,
+    "tramoCodigo": 1,
+    "sentido": "ida",
+    "hacia": "Chorros de Milla",
+    "estado": "en_ruta",
+    "salidaEstimadaEn": null,
+    "finJornadaHasta": null,
+    "chofer": {
+      "nombre": "Carlos Chofer"
+    },
+    "ubicacion": null
+  },
+  {
+    "unidadCodigo": 102,
+    "placa": "AC456EF",
+    "lineaCodigo": 3,
+    "tramoCodigo": 1,
+    "sentido": "ida",
+    "hacia": "Ejido",
+    "estado": "en_parada",
+    "salidaEstimadaEn": "2026-12-19T22:55:50.368Z",
+    "finJornadaHasta": null,
+    "chofer": {
+      "nombre": "Jorge Chofer"
+    },
+    "ubicacion": null
+  }
+]

@@ -1,0 +1,180 @@
+{
+  "exactos": [],
+  "cercanos": [
+    {
+      "linea": {
+        "codigo": 1,
+        "nombre": "Chorros de Milla",
+        "color": "#712DDD"
+      },
+      "tramo": {
+        "codigo": 1,
+        "nombre": "Centro – Chorros de Milla",
+        "precios": {
+          "general": 20000,
+          "estudiante": 10000,
+          "exonerado": 10000
+        }
+      },
+      "sentido": "ida",
+      "hacia": "Chorros de Milla",
+      "bajarseEn": {
+        "id": "84bc4f97-5571-45fd-b371-12663f6803f5",
+        "sentido": "ida",
+        "orden": 3,
+        "nombre": "Chorros de Milla",
+        "lat": 8.629,
+        "lng": -71.13,
+        "tipo": "fija",
+        "suspendida": null,
+        "provisional": null
+      },
+      "distanciaDestinoM": 43657,
+      "unidades": [
+        {
+          "unidadCodigo": 101,
+          "placa": "AB123CD",
+          "lineaCodigo": 1,
+          "tramoCodigo": 1,
+          "sentido": "ida",
+          "hacia": "Chorros de Milla",
+          "estado": "en_ruta",
+          "salidaEstimadaEn": null,
+          "finJornadaHasta": null,
+          "chofer": {
+            "nombre": "Carlos Chofer"
+          },
+          "ubicacion": {
+            "lat": 8.5927,
+            "lng": -71.1449,
+            "actualizadoEn": "2026-12-19T22:47:49.411Z"
+          }
+        }
+      ]
+    },
+    {
+      "linea": {
+        "codigo": 1,
+        "nombre": "Chorros de Milla",
+        "color": "#712DDD"
+      },
+      "tramo": {
+        "codigo": 1,
+        "nombre": "Centro – Chorros de Milla",
+        "precios": {
+          "general": 20000,
+          "estudiante": 10000,
+          "exonerado": 10000
+        }
+      },
+      "sentido": "vuelta",
+      "hacia": "Centro",
+      "bajarseEn": {
+        "id": "ae0ea269-176c-439d-950c-60a4d6edfccd",
+        "sentido": "vuelta",
+        "orden": 1,
+        "nombre": "Chorros de Milla",
+        "lat": 8.629,
+        "lng": -71.13,
+        "tipo": "fija",
+        "suspendida": null,
+        "provisional": null
+      },
+      "distanciaDestinoM": 43657,
+      "unidades": []
+    },
+    {
+      "linea": {
+        "codigo": 1,
+        "nombre": "Chorros de Milla",
+        "color": "#712DDD"
+      },
+      "tramo": {
+        "codigo": 2,
+        "nombre": "Centro – Milla",
+        "precios": {
+          "general": 20000,
+          "estudiante": 10000,
+          "exonerado": 10000
+        }
+      },
+      "sentido": "ida",
+      "hacia": "Milla",
+      "bajarseEn": {
+        "id": "09456e7f-16ac-4198-854c-a122627926f3",
+        "sentido": "ida",
+        "orden": 2,
+        "nombre": "Milla",
+        "lat": 8.605,
+        "lng": -71.138,
+        "tipo": "fija",
+        "suspendida": null,
+        "provisional": null
+      },
+      "distanciaDestinoM": 46466,
+      "unidades": []
+    },
+    {
+      "linea": {
+        "codigo": 1,
+        "nombre": "Chorros de Milla",
+        "color": "#712DDD"
+      },
+      "tramo": {
+        "codigo": 2,
+        "nombre": "Centro – Milla",
+        "precios": {
+          "general": 20000,
+          "estudiante": 10000,
+          "exonerado": 10000
+        }
+      },
+      "sentido": "vuelta",
+      "hacia": "Centro",
+      "bajarseEn": {
+        "id": "09456e7f-16ac-4198-854c-a122627926f3",
+        "sentido": "vuelta",
+        "orden": 1,
+        "nombre": "Milla",
+        "lat": 8.605,
+        "lng": -71.138,
+        "tipo": "fija",
+        "suspendida": null,
+        "provisional": null
+      },
+      "distanciaDestinoM": 46466,
+      "unidades": []
+    },
+    {
+      "linea": {
+        "codigo": 2,
+        "nombre": "San Benito",
+        "color": "#0EA5E9"
+      },
+      "tramo": {
+        "codigo": 1,
+        "nombre": "Centro – San Benito",
+        "precios": {
+          "general": 20000,
+          "estudiante": 10000,
+          "exonerado": 10000
+        }
+      },
+      "sentido": "ida",
+      "hacia": "San Benito",
+      "bajarseEn": {
+        "id": "d99829ea-82f5-489f-a542-094e6a3b5537",
+        "sentido": "ida",
+        "orden": 1,
+        "nombre": "Plaza Bolívar",
+        "lat": 8.5927,
+        "lng": -71.1449,
+        "tipo": "fija",
+        "suspendida": null,
+        "provisional": null
+      },
+      "distanciaDestinoM": 48007,
+      "unidades": []
+    }
+  ]
+}

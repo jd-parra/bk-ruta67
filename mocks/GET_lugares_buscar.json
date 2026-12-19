@@ -1,0 +1,16 @@
+[
+  {
+    "nombre": "Plaza Bolívar",
+    "direccion": "Chorros de Milla",
+    "lat": 8.5927,
+    "lng": -71.1449,
+    "fuente": "parada"
+  },
+  {
+    "nombre": "Mérida",
+    "direccion": "Mérida, Venezuela",
+    "lat": 8.59,
+    "lng": -71.14,
+    "fuente": "mapa"
+  }
+]

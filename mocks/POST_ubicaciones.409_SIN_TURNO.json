@@ -1,0 +1,9 @@
+{
+  "error": {
+    "codigo": "SIN_TURNO",
+    "mensaje": "Tu turno se cerró: 20 min sin señal",
+    "detalle": {
+      "motivo": "sin_senal"
+    }
+  }
+}

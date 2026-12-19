@@ -41,7 +41,7 @@ export async function iniciarSesion({ telefono, clave }) {
   const usuario = await usuarios.buscarPorTelefono(pool, telefono);
   // Quien entró con Google puede tener teléfono pero no clave (§7.1).
   const claveCorrecta = usuario?.clave_hash && (await bcrypt.compare(clave, usuario.clave_hash));
-  if (!claveCorrecta) {
+  if (!claveCorrecta || usuario.eliminado_en) {
     throw new ErrorApp(CODIGOS_ERROR.NO_AUTENTICADO, 'Teléfono o clave incorrectos');
   }
   return { token: firmarToken(usuario), usuario };
@@ -67,6 +67,7 @@ export async function entrarConGoogle({ idToken, panel = false }) {
 }
 
 function verificarAccesoGoogle(usuario, panel) {
+  if (usuario?.eliminado_en) throw new ErrorApp(CODIGOS_ERROR.SIN_ACCESO, 'Esa cuenta ya no tiene acceso');
   if (panel && !ROLES_PANEL.has(usuario?.rol)) {
     throw new ErrorApp(CODIGOS_ERROR.SIN_ACCESO, 'Esta cuenta no tiene acceso al panel');
   }

@@ -1,4 +1,5 @@
 // Tabuladores y líneas: lo que define cuánto cuesta cada tramo.
+import { config } from '../../config/index.js';
 import { CODIGOS_ERROR, ROLES, ZONA_HORARIA } from '../../../shared/codigos.js';
 import { tarifaCompleta } from '../../../shared/tarifa.js';
 import { conTransaccion, pool } from '../../bd/pool.js';
@@ -40,7 +41,13 @@ export async function crearTabulador(datos) {
     });
     return { fila, aviso };
   });
-  emitir(SALAS.rol(ROLES.PASAJERO), EVENTOS.TARIFA_AVISO, serializarAviso(tabulador.aviso));
+  emitir(
+    SALAS.rol(ROLES.PASAJERO),
+    EVENTOS.TARIFA_AVISO,
+    config.pagosV2
+      ? serializarAviso(tabulador.aviso)
+      : { mensaje: tabulador.aviso.mensaje, vigenteDesde: datos.vigenteDesde },
+  );
   invalidarCaches();
   avisarRecolectores();
   return serializarTabulador(tabulador.fila);
@@ -101,7 +108,7 @@ function validarCubreTramos(listaLineas, tabulador) {
   for (const linea of listaLineas) {
     for (const tramo of linea.tramos) {
       try {
-        tarifaCompleta(linea, tramo, tabulador);
+        tarifaCompleta(linea, config.pagosV2 ? tramo : { km: tramo.km }, tabulador);
       } catch {
         throw new ErrorApp(
           CODIGOS_ERROR.TRAMO_INVALIDO,

@@ -1,0 +1,21 @@
+[
+  {
+    "unidadCodigo": 101,
+    "placa": "AB123CD",
+    "lineaCodigo": 1,
+    "tramoCodigo": 1,
+    "sentido": "ida",
+    "hacia": "Chorros de Milla",
+    "estado": "en_ruta",
+    "salidaEstimadaEn": null,
+    "finJornadaHasta": null,
+    "chofer": {
+      "nombre": "Carlos Chofer"
+    },
+    "ubicacion": {
+      "lat": 8.5927,
+      "lng": -71.1449,
+      "actualizadoEn": "2026-12-19T22:47:49.411Z"
+    }
+  }
+]

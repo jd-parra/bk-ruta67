@@ -1,0 +1,22 @@
+{
+  "id": "96c744a3-0c50-490a-8eb8-24cdfe64ba15",
+  "nombre": "Chofer de muestra",
+  "correo": "chofer.ejemplo@ruta67.test",
+  "fotoUrl": null,
+  "telefono": null,
+  "rol": "chofer",
+  "categoria": "general",
+  "ubicacion": null,
+  "lineas": [],
+  "unidad": {
+    "id": "1a50ce20-eeb4-45c5-8d9e-29dfc610561f",
+    "codigo": 301,
+    "placa": "ABD301",
+    "lineaCodigo": 1
+  },
+  "permisos": {
+    "cerrarJornada": false,
+    "editarParadas": false
+  },
+  "creadoEn": "2026-12-19T22:47:48.878Z"
+}

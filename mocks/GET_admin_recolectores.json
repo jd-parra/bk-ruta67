@@ -1,0 +1,38 @@
+[
+  {
+    "id": "00000000-0000-4000-8000-000000000002",
+    "nombre": "Luis Recolector",
+    "correo": "luis.recolector@ruta67.test",
+    "fotoUrl": null,
+    "telefono": "04140000002",
+    "rol": "recolector",
+    "categoria": "general",
+    "ubicacion": null,
+    "lineas": [],
+    "unidad": {
+      "id": "29364e31-5bac-4f12-af6e-d55993b5f425",
+      "codigo": 101,
+      "placa": "AB123CD",
+      "lineaCodigo": 1
+    },
+    "creadoEn": "2026-12-19T22:47:46.230Z"
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000006",
+    "nombre": "Marta Recolectora",
+    "correo": "marta.recolectora@ruta67.test",
+    "fotoUrl": null,
+    "telefono": "04140000006",
+    "rol": "recolector",
+    "categoria": "general",
+    "ubicacion": null,
+    "lineas": [],
+    "unidad": {
+      "id": "02f21ad4-ba88-4ef8-bdea-670a980c7fbd",
+      "codigo": 102,
+      "placa": "AC456EF",
+      "lineaCodigo": 3
+    },
+    "creadoEn": "2026-12-19T22:47:46.230Z"
+  }
+]

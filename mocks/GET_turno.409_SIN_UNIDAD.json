@@ -1,0 +1,6 @@
+{
+  "error": {
+    "codigo": "SIN_UNIDAD",
+    "mensaje": "Aún no tienes una unidad asignada"
+  }
+}

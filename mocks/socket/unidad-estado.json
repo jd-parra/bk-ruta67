@@ -1,0 +1,13 @@
+{
+  "unidadCodigo": 101,
+  "placa": "AB123CD",
+  "lineaCodigo": 1,
+  "tramoCodigo": 1,
+  "sentido": null,
+  "hacia": null,
+  "estado": "fuera_de_servicio",
+  "salidaEstimadaEn": null,
+  "finJornadaHasta": null,
+  "chofer": null,
+  "ubicacion": null
+}

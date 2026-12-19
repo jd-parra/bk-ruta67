@@ -1,0 +1,25 @@
+{
+  "completo": true,
+  "pasos": [
+    {
+      "id": "telefono",
+      "estado": "listo",
+      "obligatorio": false
+    },
+    {
+      "id": "ubicacion",
+      "estado": "listo",
+      "obligatorio": false
+    },
+    {
+      "id": "tramos",
+      "estado": "omitido",
+      "obligatorio": false
+    },
+    {
+      "id": "categoria",
+      "estado": "omitido",
+      "obligatorio": false
+    }
+  ]
+}

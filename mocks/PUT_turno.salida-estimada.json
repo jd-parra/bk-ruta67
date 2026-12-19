@@ -1,0 +1,14 @@
+{
+  "id": "53820f6b-ce48-4ead-bcaf-283a70076d3a",
+  "unidad": {
+    "id": "02f21ad4-ba88-4ef8-bdea-670a980c7fbd",
+    "codigo": 102,
+    "placa": "AC456EF",
+    "lineaCodigo": 3
+  },
+  "tramoCodigo": 1,
+  "sentido": "ida",
+  "estado": "en_parada",
+  "salidaEstimadaEn": "2026-12-19T22:55:50.368Z",
+  "iniciadoEn": "2026-12-19T22:47:50.303Z"
+}

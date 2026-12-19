@@ -1,0 +1,15 @@
+{
+  "id": "298174da-db0b-4176-868c-3f3601bccac0",
+  "sentido": "ida",
+  "orden": 1.5,
+  "nombre": "Parada temporal",
+  "lat": 8.5927,
+  "lng": -71.1449,
+  "tipo": "provisional",
+  "suspendida": null,
+  "provisional": {
+    "motivo": "Obras",
+    "hasta": "2026-12-20T10:47:49.569Z",
+    "creadaPor": "chofer"
+  }
+}

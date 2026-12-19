@@ -1,0 +1,46 @@
+[
+  {
+    "id": "00000000-0000-4000-8000-000000000007",
+    "nombre": "Carlos Chofer",
+    "correo": "carlos.chofer@ruta67.test",
+    "fotoUrl": null,
+    "telefono": "04140000007",
+    "rol": "chofer",
+    "categoria": "general",
+    "ubicacion": null,
+    "lineas": [],
+    "unidad": {
+      "id": "29364e31-5bac-4f12-af6e-d55993b5f425",
+      "codigo": 101,
+      "placa": "AB123CD",
+      "lineaCodigo": 1
+    },
+    "permisos": {
+      "cerrarJornada": true,
+      "editarParadas": true
+    },
+    "creadoEn": "2026-12-19T22:47:46.230Z"
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000008",
+    "nombre": "Jorge Chofer",
+    "correo": "jorge.chofer@ruta67.test",
+    "fotoUrl": null,
+    "telefono": "04140000008",
+    "rol": "chofer",
+    "categoria": "general",
+    "ubicacion": null,
+    "lineas": [],
+    "unidad": {
+      "id": "02f21ad4-ba88-4ef8-bdea-670a980c7fbd",
+      "codigo": 102,
+      "placa": "AC456EF",
+      "lineaCodigo": 3
+    },
+    "permisos": {
+      "cerrarJornada": false,
+      "editarParadas": false
+    },
+    "creadoEn": "2026-12-19T22:47:46.230Z"
+  }
+]

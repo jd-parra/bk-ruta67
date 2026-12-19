@@ -1,0 +1,13 @@
+{
+  "turno": null,
+  "unidad": {
+    "id": "29364e31-5bac-4f12-af6e-d55993b5f425",
+    "codigo": 101,
+    "placa": "AB123CD",
+    "lineaCodigo": 1
+  },
+  "permisos": {
+    "cerrarJornada": true,
+    "editarParadas": true
+  }
+}

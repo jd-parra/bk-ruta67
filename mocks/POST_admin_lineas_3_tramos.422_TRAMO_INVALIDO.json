@@ -1,0 +1,6 @@
+{
+  "error": {
+    "codigo": "TRAMO_INVALIDO",
+    "mensaje": "El tramo \"Tramo largo\" queda fuera de la escala suburbana"
+  }
+}

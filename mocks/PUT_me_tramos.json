@@ -1,0 +1,17 @@
+[
+  {
+    "lineaCodigo": 1,
+    "tramoCodigo": 1,
+    "orden": 0
+  },
+  {
+    "lineaCodigo": 3,
+    "tramoCodigo": 1,
+    "orden": 1
+  },
+  {
+    "lineaCodigo": 1,
+    "tramoCodigo": 2,
+    "orden": 2
+  }
+]

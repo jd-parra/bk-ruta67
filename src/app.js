@@ -16,6 +16,13 @@ import { rutasSalud } from './modulos/salud/rutas.js';
 import { rutasSincronizacionPasajero } from './modulos/sincronizacion/rutas.js';
 import { rutasUbicaciones } from './modulos/ubicaciones/rutas.js';
 
+import { rutasCatalogoV3 } from './modulos/v3/rutasCatalogo.js';
+import { rutasTurnos } from './modulos/v3/turnos.js';
+import { rutasAdminV3 } from './modulos/v3/admin.js';
+import { rutasParadas } from './modulos/v3/paradas.js';
+import { rutasInicio } from './modulos/v3/inicio.js';
+import { rutasDestino } from './modulos/v3/destino.js';
+
 const PREFIJO_API = '/api/v1';
 
 /**
@@ -49,11 +56,20 @@ export function crearApp() {
     rutasSalud,
     rutasAuth,
     rutasPublico,
-    rutasLineas,
     ...(config.pagosV2
-      ? [rutasBilletera, rutasBoletos, rutasRecolector, rutasSincronizacionPasajero]
-      : []),
-    rutasUbicaciones,
+      ? [
+          rutasLineas,
+          rutasUbicaciones,
+          rutasBilletera,
+          rutasBoletos,
+          rutasRecolector,
+          rutasSincronizacionPasajero,
+        ]
+      : [rutasCatalogoV3, rutasTurnos]),
+    rutasAdminV3,
+    rutasParadas,
+    rutasInicio,
+    rutasDestino,
     rutasCentral,
   ]) {
     api.use(rutas);

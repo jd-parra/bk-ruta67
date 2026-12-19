@@ -15,11 +15,6 @@ rutasCentral.use('/central', autenticar(), exigirRol(ROLES.CENTRAL));
 const id = validar(esquemas.esquemaId, 'params');
 const idDe = (req) => req.validado.params.id;
 
-rutasCentral.get('/central/resumen', validar(esquemas.esquemaDesde, 'query'), async (req, res) => {
-  const { desde } = req.validado.query;
-  res.json(await obtenerResumen(desde ? new Date(desde) : undefined));
-});
-
 // Tabuladores (gaceta)
 rutasCentral.get('/central/tabuladores', async (_req, res) => {
   res.json(await tarifas.listarTabuladores());
@@ -28,25 +23,30 @@ rutasCentral.post('/central/tabuladores', validar(esquemas.esquemaTabulador), as
   res.status(201).json(await tarifas.crearTabulador(req.body));
 });
 
-// Líneas y tramos
-rutasCentral.get('/central/lineas', async (_req, res) => {
-  res.json(await tarifas.listarLineasCentral());
-});
-rutasCentral.post('/central/lineas', validar(esquemas.esquemaLinea), async (req, res) => {
-  res.status(201).json(await tarifas.crearLinea(req.body));
-});
-rutasCentral.put(
-  '/central/lineas/:id',
-  id,
-  validar(esquemas.esquemaLineaCambios),
-  async (req, res) => {
-    res.json(await tarifas.actualizarLinea(idDe(req), req.body));
-  },
-);
-
-// Categorías, conflictos y bloqueos: son de los pagos del v2 (Contrato v3 §3.1). Con
-// PAGOS_V2 apagado no se montan; el código se queda para poder reactivarlos.
+// El panel v2 conserva sus rutas y formatos. Las mutaciones operativas del v3 pasan por /admin.
 if (config.pagosV2) {
+  rutasCentral.get(
+    '/central/resumen',
+    validar(esquemas.esquemaDesde, 'query'),
+    async (req, res) => {
+      const { desde } = req.validado.query;
+      res.json(await obtenerResumen(desde ? new Date(desde) : undefined));
+    },
+  );
+  rutasCentral.get('/central/lineas', async (_req, res) => {
+    res.json(await tarifas.listarLineasCentral());
+  });
+  rutasCentral.post('/central/lineas', validar(esquemas.esquemaLinea), async (req, res) => {
+    res.status(201).json(await tarifas.crearLinea(req.body));
+  });
+  rutasCentral.put(
+    '/central/lineas/:id',
+    id,
+    validar(esquemas.esquemaLineaCambios),
+    async (req, res) => {
+      res.json(await tarifas.actualizarLinea(idDe(req), req.body));
+    },
+  );
   rutasCentral.get('/central/categorias/pendientes', async (_req, res) => {
     res.json(await usuarios.listarCategoriasPendientes());
   });
@@ -73,23 +73,21 @@ if (config.pagosV2) {
       res.json(await usuarios.cambiarBloqueo(idDe(req), req.body.bloqueado));
     },
   );
+  rutasCentral.get('/central/unidades', async (_req, res) => {
+    res.json(await unidades.listarUnidades());
+  });
+  rutasCentral.post('/central/unidades', validar(esquemas.esquemaUnidad), async (req, res) => {
+    res.status(201).json(await unidades.crearUnidad(req.body));
+  });
+  rutasCentral.put(
+    '/central/unidades/:id',
+    id,
+    validar(esquemas.esquemaUnidadCambios),
+    async (req, res) => {
+      res.json(await unidades.actualizarUnidad(idDe(req), req.body));
+    },
+  );
+  rutasCentral.get('/central/recolectores', async (_req, res) => {
+    res.json(await unidades.listarRecolectores());
+  });
 }
-
-// Unidades y recolectores
-rutasCentral.get('/central/unidades', async (_req, res) => {
-  res.json(await unidades.listarUnidades());
-});
-rutasCentral.post('/central/unidades', validar(esquemas.esquemaUnidad), async (req, res) => {
-  res.status(201).json(await unidades.crearUnidad(req.body));
-});
-rutasCentral.put(
-  '/central/unidades/:id',
-  id,
-  validar(esquemas.esquemaUnidadCambios),
-  async (req, res) => {
-    res.json(await unidades.actualizarUnidad(idDe(req), req.body));
-  },
-);
-rutasCentral.get('/central/recolectores', async (_req, res) => {
-  res.json(await unidades.listarRecolectores());
-});

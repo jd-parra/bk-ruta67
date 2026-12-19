@@ -1,0 +1,16 @@
+{
+  "error": {
+    "codigo": "VALIDACION",
+    "mensaje": "Puedes guardar hasta 10 tramos",
+    "detalle": [
+      {
+        "campo": "tramos",
+        "mensaje": "Puedes guardar hasta 10 tramos"
+      },
+      {
+        "campo": "tramos",
+        "mensaje": "Hay tramos u órdenes repetidos"
+      }
+    ]
+  }
+}

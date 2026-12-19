@@ -1,0 +1,87 @@
+{
+  "exactos": [
+    {
+      "linea": {
+        "codigo": 1,
+        "nombre": "Chorros de Milla",
+        "color": "#712DDD"
+      },
+      "tramo": {
+        "codigo": 1,
+        "nombre": "Centro – Chorros de Milla",
+        "precios": {
+          "general": 20000,
+          "estudiante": 10000,
+          "exonerado": 10000
+        }
+      },
+      "sentido": "ida",
+      "hacia": "Chorros de Milla",
+      "bajarseEn": {
+        "id": "84bc4f97-5571-45fd-b371-12663f6803f5",
+        "sentido": "ida",
+        "orden": 3,
+        "nombre": "Chorros de Milla",
+        "lat": 8.629,
+        "lng": -71.13,
+        "tipo": "fija",
+        "suspendida": null,
+        "provisional": null
+      },
+      "distanciaDestinoM": 0,
+      "unidades": [
+        {
+          "unidadCodigo": 101,
+          "placa": "AB123CD",
+          "lineaCodigo": 1,
+          "tramoCodigo": 1,
+          "sentido": "ida",
+          "hacia": "Chorros de Milla",
+          "estado": "en_ruta",
+          "salidaEstimadaEn": null,
+          "finJornadaHasta": null,
+          "chofer": {
+            "nombre": "Carlos Chofer"
+          },
+          "ubicacion": {
+            "lat": 8.5927,
+            "lng": -71.1449,
+            "actualizadoEn": "2026-12-19T22:47:49.411Z"
+          }
+        }
+      ]
+    },
+    {
+      "linea": {
+        "codigo": 1,
+        "nombre": "Chorros de Milla",
+        "color": "#712DDD"
+      },
+      "tramo": {
+        "codigo": 1,
+        "nombre": "Centro – Chorros de Milla",
+        "precios": {
+          "general": 20000,
+          "estudiante": 10000,
+          "exonerado": 10000
+        }
+      },
+      "sentido": "vuelta",
+      "hacia": "Centro",
+      "bajarseEn": {
+        "id": "ae0ea269-176c-439d-950c-60a4d6edfccd",
+        "sentido": "vuelta",
+        "orden": 1,
+        "nombre": "Chorros de Milla",
+        "lat": 8.629,
+        "lng": -71.13,
+        "tipo": "fija",
+        "suspendida": null,
+        "provisional": null
+      },
+      "distanciaDestinoM": 0,
+      "unidades": []
+    }
+  ],
+  "cercanos": []
+}

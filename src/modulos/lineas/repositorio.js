@@ -13,7 +13,7 @@ const CONSULTA_LINEAS = `
       '[]'
     ) AS tramos
   FROM pasaje.lineas l
-  LEFT JOIN pasaje.tramos t ON t.linea_id = l.id
+  LEFT JOIN pasaje.tramos t ON t.linea_id = l.id AND t.archivado_en IS NULL
   LEFT JOIN (
     SELECT tramo_id, count(*)::int AS veces FROM pasaje.cobros
     WHERE anulado_en IS NULL AND ocurrido_en > now() - interval '${DIAS_FRECUENCIA} days'
@@ -45,7 +45,7 @@ export async function buscarPorCodigo(bd, codigo) {
 export async function buscarTramo(bd, lineaId, codigoTramo) {
   const { rows } = await bd.query(
     `SELECT id, linea_id, codigo, nombre, km, tarifa_manual
-     FROM pasaje.tramos WHERE linea_id = $1 AND codigo = $2`,
+     FROM pasaje.tramos WHERE linea_id = $1 AND codigo = $2 AND archivado_en IS NULL`,
     [lineaId, codigoTramo],
   );
   return rows[0] ?? null;

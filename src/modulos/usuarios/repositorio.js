@@ -1,6 +1,6 @@
 const COLUMNAS = `id, nombre, telefono, clave_hash, rol, categoria, categoria_verificada,
   bloqueado, creado_en, google_sub, correo, foto_url, ubicacion_lat, ubicacion_lng, permisos,
-  onboarding_omitidos, categoria_confirmada`;
+  onboarding_omitidos, categoria_confirmada, eliminado_en`;
 
 /**
  * @param {import('pg').Pool | import('pg').PoolClient} bd

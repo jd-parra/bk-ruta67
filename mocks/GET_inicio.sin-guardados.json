@@ -1,0 +1,41 @@
+{
+  "usuario": {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "nombre": "Ana Pasajera",
+    "correo": "ana.pasajera@ruta67.test",
+    "fotoUrl": null,
+    "telefono": "04140000001",
+    "rol": "pasajero",
+    "categoria": "estudiante",
+    "ubicacion": null,
+    "lineas": [],
+    "onboarding": {
+      "completo": false,
+      "pasos": [
+        {
+          "id": "telefono",
+          "estado": "listo",
+          "obligatorio": false
+        },
+        {
+          "id": "ubicacion",
+          "estado": "pendiente",
+          "obligatorio": false
+        },
+        {
+          "id": "tramos",
+          "estado": "pendiente",
+          "obligatorio": false
+        },
+        {
+          "id": "categoria",
+          "estado": "listo",
+          "obligatorio": false
+        }
+      ]
+    },
+    "creadoEn": "2026-12-19T22:47:46.230Z"
+  },
+  "guardados": [],
+  "abierto": null
+}

@@ -1,0 +1,14 @@
+{
+  "id": "db4550ee-6d4f-45c5-ad10-d8f8e1e71bb0",
+  "nombre": "Ana Administradora",
+  "correo": "admin.ejemplo@ruta67.test",
+  "fotoUrl": null,
+  "telefono": null,
+  "rol": "admin_linea",
+  "categoria": "general",
+  "ubicacion": null,
+  "lineas": [
+    8
+  ],
+  "creadoEn": "2026-12-19T22:47:48.190Z"
+}

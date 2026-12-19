@@ -1,0 +1,171 @@
+{
+  "linea": {
+    "codigo": 1,
+    "nombre": "Chorros de Milla",
+    "color": "#712DDD"
+  },
+  "tramo": {
+    "id": "8f5ec21f-1cdf-47bc-857d-b6c9c1f04dfa",
+    "codigo": 1,
+    "nombre": "Centro – Chorros de Milla",
+    "km": 5,
+    "tarifaManual": null,
+    "tarifaCompleta": 20000,
+    "precios": {
+      "general": 20000,
+      "estudiante": 10000,
+      "exonerado": 10000
+    },
+    "color": "#712DDD",
+    "vueltaIgualIda": false,
+    "recorridos": {
+      "ida": {
+        "sentido": "ida",
+        "desde": "Centro",
+        "hasta": "Chorros de Milla",
+        "trazo": [
+          [
+            8.5927,
+            -71.1449
+          ],
+          [
+            8.6005,
+            -71.1412
+          ],
+          [
+            8.6102,
+            -71.1376
+          ],
+          [
+            8.6195,
+            -71.1338
+          ],
+          [
+            8.629,
+            -71.13
+          ]
+        ],
+        "paradas": [
+          {
+            "id": "20ec25f6-f6e6-41cd-8c5f-0eedacd024e3",
+            "sentido": "ida",
+            "orden": 1,
+            "nombre": "Plaza Bolívar",
+            "lat": 8.5927,
+            "lng": -71.1449,
+            "tipo": "fija",
+            "suspendida": null,
+            "provisional": null
+          },
+          {
+            "id": "32a46574-08c3-4e7e-bb3c-564169ec7fd5",
+            "sentido": "ida",
+            "orden": 2,
+            "nombre": "Av. 2 Lora",
+            "lat": 8.6102,
+            "lng": -71.1376,
+            "tipo": "fija",
+            "suspendida": null,
+            "provisional": null
+          },
+          {
+            "id": "84bc4f97-5571-45fd-b371-12663f6803f5",
+            "sentido": "ida",
+            "orden": 3,
+            "nombre": "Chorros de Milla",
+            "lat": 8.629,
+            "lng": -71.13,
+            "tipo": "fija",
+            "suspendida": null,
+            "provisional": null
+          }
+        ]
+      },
+      "vuelta": {
+        "sentido": "vuelta",
+        "desde": "Chorros de Milla",
+        "hasta": "Centro",
+        "trazo": [
+          [
+            8.629,
+            -71.13
+          ],
+          [
+            8.6195,
+            -71.1338
+          ],
+          [
+            8.6112,
+            -71.1376
+          ],
+          [
+            8.6005,
+            -71.1412
+          ],
+          [
+            8.5927,
+            -71.1449
+          ]
+        ],
+        "paradas": [
+          {
+            "id": "ae0ea269-176c-439d-950c-60a4d6edfccd",
+            "sentido": "vuelta",
+            "orden": 1,
+            "nombre": "Chorros de Milla",
+            "lat": 8.629,
+            "lng": -71.13,
+            "tipo": "fija",
+            "suspendida": null,
+            "provisional": null
+          },
+          {
+            "id": "2a687dda-0336-44d8-8562-ea938e43abe2",
+            "sentido": "vuelta",
+            "orden": 2,
+            "nombre": "Av. 2 Lora",
+            "lat": 8.6102,
+            "lng": -71.1376,
+            "tipo": "fija",
+            "suspendida": null,
+            "provisional": null
+          },
+          {
+            "id": "2a3debcd-4b35-42cf-92c6-1b4b99d8ea14",
+            "sentido": "vuelta",
+            "orden": 3,
+            "nombre": "Plaza Bolívar",
+            "lat": 8.5927,
+            "lng": -71.1449,
+            "tipo": "fija",
+            "suspendida": null,
+            "provisional": null
+          }
+        ]
+      }
+    }
+  },
+  "enRuta": 1,
+  "enParada": 0,
+  "unidades": [
+    {
+      "unidadCodigo": 101,
+      "placa": "AB123CD",
+      "lineaCodigo": 1,
+      "tramoCodigo": 1,
+      "sentido": "ida",
+      "hacia": "Chorros de Milla",
+      "estado": "en_ruta",
+      "salidaEstimadaEn": null,
+      "finJornadaHasta": null,
+      "chofer": {
+        "nombre": "Carlos Chofer"
+      },
+      "ubicacion": {
+        "lat": 8.5927,
+        "lng": -71.1449,
+        "actualizadoEn": "2026-12-19T22:47:49.411Z"
+      }
+    }
+  ]
+}

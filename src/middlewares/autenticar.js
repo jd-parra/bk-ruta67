@@ -11,7 +11,7 @@ const PREFIJO_BEARER = 'Bearer ';
  * El usuario se lee de la BD en cada petición: así un bloqueo aplica al instante.
  * @param {{ permitirBloqueado?: boolean }} [opciones] true solo para GET /me
  */
-export function autenticar({ permitirBloqueado = false } = {}) {
+export function autenticar({ permitirBloqueado = false, permitirEliminado = false } = {}) {
   return async (req, _res, next) => {
     const cabecera = req.get('authorization') ?? '';
     if (!cabecera.startsWith(PREFIJO_BEARER)) {
@@ -19,7 +19,7 @@ export function autenticar({ permitirBloqueado = false } = {}) {
     }
 
     const usuario = await buscarPorId(pool, verificarToken(cabecera.slice(PREFIJO_BEARER.length)));
-    if (!usuario) throw new ErrorApp(CODIGOS_ERROR.NO_AUTENTICADO, 'Debes iniciar sesión');
+    if (!usuario || (usuario.eliminado_en && !permitirEliminado)) throw new ErrorApp(CODIGOS_ERROR.NO_AUTENTICADO, 'Debes iniciar sesión');
     if (usuario.bloqueado && !permitirBloqueado) {
       throw new ErrorApp(
         CODIGOS_ERROR.CUENTA_BLOQUEADA,
