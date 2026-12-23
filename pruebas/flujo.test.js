@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import request from 'supertest';
 import { boletoARaw, firmarBoleto, rawABoleto, verificarFirma } from '../shared/boleto.js';
 import { desdeBase64url } from '../shared/bytes.js';
+import { fechaVenezuela } from '../shared/tarifa.js';
 import { pool } from '../src/bd/pool.js';
 import { vencerBoletos } from '../src/trabajos/vencerBoletos.js';
 import { invalidarCaches } from '../src/utils/cache.js';
@@ -155,6 +156,17 @@ describe('boletos', () => {
 
 describe('paquete del recolector', () => {
   test('Luis recibe unidad 101, línea 1, tabulador, llave y revocados', async () => {
+    const hoy = Date.now();
+    const diaMs = 24 * 60 * 60 * 1000;
+    const reciente = fechaVenezuela(new Date(hoy - 5 * diaMs)).fecha;
+    const antiguo = fechaVenezuela(new Date(hoy - 10 * diaMs)).fecha;
+    await pool.query(
+      `INSERT INTO pasaje.feriados (fecha, nombre)
+       VALUES ($1, 'Feriado reciente'), ($2, 'Feriado antiguo')
+       ON CONFLICT (fecha) DO NOTHING`,
+      [reciente, antiguo],
+    );
+
     const res = await como(TEL.LUIS).get('/recolector/paquete');
     assert.equal(res.status, 200);
     assert.equal(res.body.llavePublica, devKeys.publica);
@@ -163,7 +175,8 @@ describe('paquete del recolector', () => {
     assert.equal(res.body.linea.tramos.length, 2);
     assert.equal(res.body.tabulador.urbanoMinimo, 20000);
     assert.equal(res.body.tabuladorProximo, null);
-    assert.ok(res.body.feriados.includes('2026-10-12'));
+    assert.ok(res.body.feriados.includes(reciente));
+    assert.ok(!res.body.feriados.includes(antiguo));
     assert.deepEqual(res.body.revocados, []);
     assert.deepEqual(Object.keys(res.body).sort(), [
       'feriados',
